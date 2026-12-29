@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d16">
+  <title>Teacher Live Cockpit — AskBoard Arena</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+  <!-- PIN GATE -->
+  <div id="teacher-pin-gate" class="pin-gate-wrap">
+    <div class="pin-card">
+      <div style="font-size:38px;margin-bottom:6px;">🎙️</div>
+      <h2 style="font-size:19px;font-weight:900;margin-bottom:4px;">Teacher Live Cockpit</h2>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:16px;">Live OMR control, YouTube embed, Doubt Box &amp; Board PiP Remote unlock karne ke liye Teacher PIN daalein.</p>
+      <form id="teacher-pin-form">
+        <div class="input-group">
+          <input type="password" inputmode="numeric" id="teacher-pin-input" class="input-field" placeholder="Enter Teacher PIN" maxlength="8" style="text-align:center;font-size:18px;letter-spacing:6px;font-weight:900;" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">🔓 Unlock Cockpit</button>
+      </form>
+      <a href="index.html" class="btn btn-ghost btn-full" style="margin-top:9px;font-size:12px;">← Student App Par Jayein</a>
+    </div>
+  </div>
+
+  <!-- TEACHER APP SHELL -->
+  <div id="teacher-app-shell" class="hidden">
+
+    <header class="app-header">
+      <div class="header-inner" style="max-width:820px;">
+        <div class="brand-wrap">
+          <div class="brand-logo" data-cms-logo>AB</div>
+          <div class="brand-meta">
+            <div class="brand-title">🎙️ Teacher Cockpit</div>
+            <div class="brand-tagline" data-cms-appname>AskBoard Arena</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="mini-btn" id="t-open-pip-btn" style="color:var(--accent);border-color:rgba(var(--accent-rgb),0.45);">🪟 PiP</button>
+          <a href="screen.html" target="_blank" class="mini-btn">📺 Screen</a>
+          <button type="button" class="mini-btn danger" id="teacher-lock-btn" title="Lock">🔒</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="panel-container">
+
+      <!-- LIVE STATUS KPI STRIP -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val" id="t-session-status" style="font-size:15px;">⏸ IDLE</div>
+          <div class="kpi-lbl">Status (<span id="t-qnum-display">-</span>)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="t-live-timer">--</div>
+          <div class="kpi-lbl">Timer</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" data-live-online-count>0</div>
+          <div class="kpi-lbl">🟢 Online</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val" id="t-response-count">0</div>
+          <div class="kpi-lbl">OMR Votes</div>
+        </div>
+      </div>
+
+      <!-- 1. PRE-SET ANSWER KEY QUEUE (AUTO-NEXT 30-500+ Qs) -->
+      <div class="glass-card" id="tq-card">
+        <div class="section-head">
+          <div class="section-title">⚡ Pre-Set Answer Key Queue</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge" id="tq-status-badge">Not Set</span>
+            <button type="button" class="mini-btn" id="tq-open-pip-btn" style="color:var(--accent);border-color:rgba(var(--accent-rgb),0.4);">🪟 Board PiP</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="tq-subject">Subject</label>
+            <select id="tq-subject" class="input-field" data-dynamic-subjects></select>
+          </div>
+          <div class="input-group" style="margin-bottom:0;">
+            <label for="tq-duration">Timer (Sec)</label>
+            <select id="tq-duration" class="input-field">
+              <option value="15">15s Fast</option>
+              <option value="20">20s</option>
+              <option value="30" selected>30s Standard</option>
+              <option value="45">45s</option>
+              <option value="60">60s</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-glass);margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:700;">⏱️ Auto-Reveal when Timer hits 0s</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="tq-auto-reveal">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div id="tq-setup-panel">
+          <div class="input-group">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <label for="tq-key-input" style="margin:0;">Answer Key Paste Karein (e.g. 1.A 2.C 3.B ya ABCD...)</label>
+              <span id="tq-live-parse-count" style="font-size:11px;font-weight:800;color:var(--text-sub);">0 Answers</span>
+            </div>
+            <textarea id="tq-key-input" class="input-field" rows="3" placeholder="1.A 2.B 3.D 4.C ... ya seedha A B C D paste karein"></textarea>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="tq-set-btn">✅ Set Answer Key Queue</button>
+        </div>
+
+        <div id="tq-runner-panel" class="hidden">
+          <div style="font-size:11.5px;color:var(--text-sub);margin-bottom:6px;" id="tq-runner-meta"></div>
+          <div style="padding:9px 11px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--border-glass);font-size:12px;margin-bottom:8px;" id="tq-next-hint"></div>
+          <div class="tq-preview-strip" id="tq-preview-strip"></div>
+
+          <button type="button" class="btn btn-primary btn-full" id="tq-push-next-btn" style="padding:12px;font-size:14px;margin-bottom:8px;">🚀 Push Next Question</button>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+            <button type="button" class="btn btn-gold" id="tq-reveal-btn">✅ Reveal Answer</button>
+            <button type="button" class="btn btn-ghost" id="tq-idle-btn">⏸ Waiting Mode</button>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="mini-btn" id="tq-prev-btn">⬅️ Prev</button>
+            <input type="number" id="tq-jump-input" class="input-field" placeholder="Q#" style="width:74px;padding:5px 8px;font-size:12px;">
+            <button type="button" class="mini-btn" id="tq-jump-btn">🎯 Jump</button>
+            <button type="button" class="mini-btn" id="tq-edit-btn">✏️ Edit Key</button>
+            <button type="button" class="mini-btn danger" id="tq-clear-btn">🗑️ Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. RAPID 1-TAP OMR PUSH (FOR PDF/PPT TEACHING) -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">⚡ Rapid 1-Tap OMR Push (PDF/Board)</div>
+          <span class="badge">Zero Typing</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-sub);margin-bottom:9px;">Board par PDF sawal dikhayein aur neeche sahi option tap karte hi students ke phone par live OMR khul jayega:</p>
+        <div class="rapid-grid">
+          <button type="button" class="rapid-push-btn" data-rapid-ans="0">Ans A</button>
+          <button type="button" class="rapid-push-btn" data-rapid-ans="1">Ans B</button>
+          <button type="button" class="rapid-push-btn" data-rapid-ans="2">Ans C</button>
+          <button type="button" class="rapid-push-btn" data-rapid-ans="3">Ans D</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-gold" id="t-rapid-reveal-btn">✅ Reveal Answer</button>
+          <button type="button" class="btn btn-ghost" id="t-rapid-idle-btn">⏸ Wait Mode</button>
+        </div>
+      </div>
+
+      <!-- 3. LIVE POLL MONITOR -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">📊 Live Student Poll</div>
+          <span class="badge" id="t-poll-total">0 Answers</span>
+        </div>
+        <div id="t-poll-bars">
+          <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:12px;">Question push karte hi live poll bars yahan dikhenge.</div>
+        </div>
+      </div>
+
+      <!-- 4. YOUTUBE LIVE EMBED + LIKES -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">📺 YouTube Live Stream</div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="badge">❤️ <span data-live-likes-count>0</span> Likes</span>
+            <span class="badge" id="t-yt-status-badge">⚪ No Video</span>
+          </div>
+        </div>
+        <div class="input-group">
+          <input type="text" id="t-yt-url" class="input-field" placeholder="YouTube Live Link ya Video ID paste karein...">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button type="button" class="btn btn-primary" id="t-yt-set-btn">📡 Set Live Video</button>
+          <button type="button" class="btn btn-danger" id="t-yt-clear-btn">✖ Remove</button>
+        </div>
+      </div>
+
+      <!-- 5. MANUAL QUESTION PUSH + Q-BANK PICKER -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">📝 Q-Bank Auto-Fill &amp; Manual Push</div>
+          <span class="badge" id="t-qbank-progress">0 Qs</span>
+        </div>
+
+        <div style="padding:10px;border-radius:12px;background:var(--bg-input);border:1px solid var(--border-glass);margin-bottom:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px;">
+            <select id="t-qbank-filter" class="input-field" data-dynamic-subjects-all></select>
+            <select id="t-qbank-chapter" class="input-field"><option value="All">All Chapters</option></select>
+          </div>
+          <select id="t-qbank-select" class="input-field" style="margin-bottom:8px;"><option value="">-- Question chunein --</option></select>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+            <button type="button" class="mini-btn" id="t-load-qbank-btn">⬇️ Fill</button>
+            <button type="button" class="mini-btn" id="t-next-qbank-btn" style="color:var(--accent);border-color:rgba(var(--accent-rgb),0.45);">⏭️ Next Q</button>
+            <button type="button" class="mini-btn" id="t-qbank-to-queue-btn" style="color:var(--gold);border-color:rgba(245,158,11,0.45);">⚡ To Queue</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:80px 1fr 80px;gap:7px;margin-bottom:8px;">
+          <div class="input-group" style="margin:0;"><label for="t-q-number">Q.No</label><input type="number" id="t-q-number" class="input-field" value="1" min="1"></div>
+          <div class="input-group" style="margin:0;"><label for="t-subject">Subject</label><select id="t-subject" class="input-field" data-dynamic-subjects></select></div>
+          <div class="input-group" style="margin:0;"><label for="t-duration">Sec</label><input type="number" id="t-duration" class="input-field" value="30" min="5"></div>
+        </div>
+
+        <div class="input-group">
+          <label for="t-q-text">Question Text (Optional)</label>
+          <textarea id="t-q-text" class="input-field" rows="2" placeholder="Blank chhodne par sirf A/B/C/D OMR bubbles dikhenge..."></textarea>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+          <input type="text" id="t-opt-0" class="input-field" placeholder="Option A">
+          <input type="text" id="t-opt-1" class="input-field" placeholder="Option B">
+          <input type="text" id="t-opt-2" class="input-field" placeholder="Option C">
+          <input type="text" id="t-opt-3" class="input-field" placeholder="Option D">
+        </div>
+
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-sub);margin-bottom:5px;">Sahi Jawab Chunein:</label>
+        <div class="ans-pick-grid">
+          <button type="button" class="ans-pick-btn active" data-ans="0">A</button>
+          <button type="button" class="ans-pick-btn" data-ans="1">B</button>
+          <button type="button" class="ans-pick-btn" data-ans="2">C</button>
+          <button type="button" class="ans-pick-btn" data-ans="3">D</button>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" id="t-push-btn" style="margin-bottom:8px;">🚀 Push Question LIVE</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+          <button type="button" class="btn btn-gold" id="t-reveal-btn" style="padding:8px;font-size:12px;">✅ Reveal</button>
+          <button type="button" class="btn btn-ghost" id="t-idle-btn" style="padding:8px;font-size:12px;">⏸ Idle</button>
+          <button type="button" class="btn btn-ghost" id="t-clear-form-btn" style="padding:8px;font-size:12px;">🧹 Clear</button>
+        </div>
+      </div>
+
+      <!-- 6. SPAM-FREE STUDENT DOUBTS -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">✋ Live Student Doubts</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge" id="t-doubt-pending-badge">0 Pending</span>
+            <label class="toggle-switch" title="Open/Pause Student Doubt Box">
+              <input type="checkbox" id="t-doubts-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="stu-filter-pill active" id="t-doubt-filter-pending">⏳ Pending (0)</button>
+            <button type="button" class="stu-filter-pill" id="t-doubt-filter-all">📋 All (0)</button>
+          </div>
+          <button type="button" class="mini-btn danger" id="t-clear-doubts-btn">🧹 Clear All</button>
+        </div>
+        <div id="t-doubts-list">
+          <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:16px;">✅ Koi pending doubt nahi hai!</div>
+        </div>
+      </div>
+
+      <!-- 7. LIVE CLASS LEADERBOARD -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">🏆 Live Session Top 15</div>
+          <button type="button" class="mini-btn danger" id="t-reset-session-btn">🔄 Reset Live Class</button>
+        </div>
+        <div class="lb-list" id="t-leaderboard-list">
+          <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:14px;">Abhi koi live score nahi hai.</div>
+        </div>
+      </div>
+
+      <!-- 8. SECRET LIVE PDF PASSWORD -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">🔓 Secret VVI PDF Password Reveal</div>
+        </div>
+        <div class="input-group">
+          <label for="t-secret-label">Message Label</label>
+          <input type="text" id="t-secret-label" class="input-field" value="🔓 Aaj ke Live VVI Notes PDF ka Password:">
+        </div>
+        <div class="input-group">
+          <label for="t-secret-code">Secret Code / Password</label>
+          <input type="text" id="t-secret-code" class="input-field" placeholder="e.g. BOARD2027">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn btn-gold" id="t-secret-show-btn">🔓 Show to Students</button>
+          <button type="button" class="btn btn-ghost" id="t-secret-hide-btn">🔒 Hide Code</button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- FLOATING DRAGGABLE BOARD-SAFE PiP REMOTE -->
+    <div id="t-pip-host" class="pip-host hidden">
+      <div id="t-pip-widget" class="pip-widget">
+        <div class="pip-head">
+          <span>⠿ <strong id="pip-q-badge" style="color:var(--accent);">Q.-</strong></span>
+          <span id="pip-timer" style="color:#fbbf24;">⏸ Idle</span>
+          <span>🟢 <strong id="pip-online">0</strong></span>
+          <button type="button" id="pip-close-btn" style="background:transparent;border:none;color:#94a3b8;font-size:14px;font-weight:900;cursor:pointer;">✕</button>
+        </div>
+
+        <div id="pip-next-hint" style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:7px;">
+          Drag header to move
+        </div>
+
+        <button type="button" class="btn btn-primary btn-full" id="pip-next-btn" style="padding:8px;font-size:12px;margin-bottom:6px;">🚀 Push Current Q</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+          <button type="button" class="btn btn-gold" id="pip-reveal-btn" style="padding:6px;font-size:11.5px;" disabled>✅ Reveal</button>
+          <button type="button" class="btn btn-ghost" id="pip-wait-btn" style="padding:6px;font-size:11.5px;">⏸ Wait</button>
+        </div>
+
+        <div class="pip-tabs">
+          <button type="button" class="pip-tab-btn active" data-pip-tab="poll">📊 Poll</button>
+          <button type="button" class="pip-tab-btn" data-pip-tab="top10">🏆 Top 10</button>
+          <button type="button" class="pip-tab-btn" data-pip-tab="doubts">✋ Doubts</button>
+        </div>
+
+        <div id="pip-pane-poll" class="pip-pane"></div>
+        <div id="pip-pane-top10" class="pip-pane hidden"></div>
+        <div id="pip-pane-doubts" class="pip-pane hidden"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FLAT SCRIPTS (ZERO SUBFOLDERS) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="cms-sync.js"></script>
+  <script src="teacher.js"></script>
+</body>
+</html>

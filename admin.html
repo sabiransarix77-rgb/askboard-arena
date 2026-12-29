@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d16">
+  <title>Admin Master CMS — AskBoard Arena</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="panel.css">
+
+  <style>
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      .toggle-grid { grid-template-columns: 1fr; }
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-glass);
+    }
+    .toggle-row-title { font-size: 12px; font-weight: 800; color: var(--text-main); }
+    .toggle-row-sub { font-size: 10.5px; color: var(--text-sub); }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN PIN GATE -->
+  <div id="admin-pin-gate" class="pin-gate-wrap">
+    <div class="pin-card">
+      <div style="font-size:38px;margin-bottom:6px;">⚙️</div>
+      <h2 style="font-size:19px;font-weight:900;margin-bottom:4px;">Master Admin CMS</h2>
+      <p style="font-size:12px;color:var(--text-sub);margin-bottom:16px;">Students, Subjects, Q-Bank, Daily VVI 30/50, Course Ads &amp; Student Website Customization unlock karne ke liye Admin PIN daalein.</p>
+      <form id="admin-pin-form">
+        <div class="input-group">
+          <input type="password" inputmode="numeric" id="admin-pin-input" class="input-field" placeholder="Enter Admin PIN" maxlength="8" style="text-align:center;font-size:18px;letter-spacing:6px;font-weight:900;" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">🔓 Unlock Admin CMS</button>
+      </form>
+      <a href="index.html" class="btn btn-ghost btn-full" style="margin-top:9px;font-size:12px;">← Student App Par Jayein</a>
+    </div>
+  </div>
+
+  <!-- ADMIN APP SHELL -->
+  <div id="admin-app-shell" class="hidden">
+
+    <header class="app-header">
+      <div class="header-inner" style="max-width:820px;">
+        <div class="brand-wrap">
+          <div class="brand-logo" data-cms-logo>AB</div>
+          <div class="brand-meta">
+            <div class="brand-title">⚙️ Master Admin CMS</div>
+            <div class="brand-tagline" data-cms-appname>AskBoard Arena</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <a href="teacher.html" class="mini-btn">🎙️ Teacher</a>
+          <a href="index.html" class="mini-btn">🎓 App</a>
+          <button type="button" class="mini-btn danger" id="admin-lock-btn" title="Lock Admin">🔒</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="panel-container">
+
+      <!-- KPI OVERVIEW -->
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-val" id="kpi-online" style="color:#10b981;">0</div><div class="kpi-lbl">🟢 Online</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-students">0</div><div class="kpi-lbl">🎓 Students</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-questions" style="color:var(--gold);">0</div><div class="kpi-lbl">📚 VVI Qs</div></div>
+        <div class="kpi-card"><div class="kpi-val" id="kpi-ads" style="color:#f43f5e;">0/0</div><div class="kpi-lbl">📣 Course Ads</div></div>
+      </div>
+
+      <!-- ADMIN NAVIGATION TABS -->
+      <div class="panel-tabs">
+        <button type="button" class="p-tab-btn active" data-ptab="students">👥 Students</button>
+        <button type="button" class="p-tab-btn" data-ptab="qbank">📚 Subjects &amp; Q-Bank</button>
+        <button type="button" class="p-tab-btn" data-ptab="daily">🎯 Daily VVI 30/50</button>
+        <button type="button" class="p-tab-btn" data-ptab="ads">📣 Course Ads</button>
+        <button type="button" class="p-tab-btn" data-ptab="customize">🎛️ App Customize</button>
+        <button type="button" class="p-tab-btn" data-ptab="banners">🖼️ Banners</button>
+        <button type="button" class="p-tab-btn" data-ptab="security">🔐 Security</button>
+      </div>
+
+      <!-- =================================================================
+           TAB 1: STUDENTS DIRECTORY
+           ================================================================= -->
+      <section class="admin-tab-section" id="atab-students">
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">👥 Registered Students</div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="badge" id="stu-count-badge">0 / 0</span>
+              <button type="button" class="mini-btn" id="stu-export-csv-btn" style="color:#6ee7b7;border-color:rgba(16,185,129,0.4);">📥 CSV</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <input type="text" id="stu-search-input" class="input-field" placeholder="🔍 Naam, @username, District ya Phone search karein...">
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            <button type="button" class="stu-filter-pill active" data-filter="all">All</button>
+            <button type="button" class="stu-filter-pill" data-filter="online">🟢 Online</button>
+            <button type="button" class="stu-filter-pill" data-filter="offline">⚪ Offline</button>
+            <button type="button" class="stu-filter-pill" data-filter="phone">📞 With Phone</button>
+          </div>
+
+          <div id="stu-directory-list">
+            <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:18px;">Loading students...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: SUBJECTS, CHAPTERS & SMART Q-BANK IMPORTER
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-qbank">
+
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">📚 Step 1: Subject Manager (Show / Hide)</div>
+            <span class="badge" id="sm-visible-badge">0 / 0 Visible</span>
+          </div>
+
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+            <select id="sm-subject-icon" class="input-field" style="width:66px;padding:8px;">
+              <option value="⚡">⚡</option><option value="🧪">🧪</option><option value="🧬">🧬</option>
+              <option value="📐">📐</option><option value="📖">📖</option><option value="🔤">🔤</option>
+              <option value="🌍">🌍</option><option value="🏛️">🏛️</option><option value="💼">💼</option>
+              <option value="💻">💻</option><option value="📘">📘</option>
+            </select>
+            <input type="text" id="sm-new-subject-name" class="input-field" style="flex:1;min-width:130px;" placeholder="Naya Subject (e.g. History, Geography)">
+            <button type="button" class="btn btn-primary" id="sm-add-subject-btn" style="padding:9px 13px;">➕ Add</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+            <button type="button" class="mini-btn" id="sm-hide-empty-btn" style="padding:8px;">🙈 Hide Empty (0 Qs)</button>
+            <button type="button" class="mini-btn" id="sm-show-all-btn" style="padding:8px;color:#6ee7b7;">👁️ Show All Subjects</button>
+          </div>
+
+          <div id="sm-subjects-list"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">📂 Step 2: Chapter Manager</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1.3fr auto;gap:7px;margin-bottom:10px;">
+            <select id="cm-subject" class="input-field" data-dynamic-subjects></select>
+            <input type="text" id="cm-new-chapter-name" class="input-field" placeholder="e.g. Ch 1 - Indian Civilization">
+            <button type="button" class="btn btn-primary" id="cm-add-chapter-btn" style="padding:9px 12px;">➕</button>
+          </div>
+          <div id="cm-chapters-list"></div>
+        </div>
+
+        <div class="glass-card">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px;">
+            <button type="button" class="p-tab-btn active" id="qb-tab-bulk" style="text-align:center;">🚀 Bulk Import (JSON / Text)</button>
+            <button type="button" class="p-tab-btn" id="qb-tab-single" style="text-align:center;">➕ Single Add / Edit</button>
+          </div>
+
+          <div id="qb-bulk-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;padding:10px;border-radius:11px;background:var(--bg-elevated);border:1px solid var(--border-glass);flex-wrap:wrap;">
+              <div style="font-size:11.5px;color:var(--text-sub);max-width:340px;">
+                <strong style="color:var(--text-main);">⚡ Smart Auto-Repair Importer:</strong> Quotes ya bracket error hone par bhi valid questions rescue ho jayenge!
+              </div>
+              <button type="button" class="mini-btn" id="qb-copy-prompt-btn" style="color:var(--accent);border-color:rgba(var(--accent-rgb),0.45);">📋 Copy AI Prompt</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div class="input-group" style="margin:0;"><label for="qb-bulk-subject">Target Subject *</label><select id="qb-bulk-subject" class="input-field" data-dynamic-subjects></select></div>
+              <div class="input-group" style="margin:0;"><label for="qb-bulk-chapter">Target Chapter *</label><select id="qb-bulk-chapter" class="input-field"></select></div>
+            </div>
+
+            <div class="input-group">
+              <label for="qb-bulk-input">AI JSON Array ya PDF Text Yahan Paste Karein *</label>
+              <textarea id="qb-bulk-input" class="input-field" rows="5" placeholder='[{"q": "...", "options": ["A","B","C","D"], "ans": 0}]'></textarea>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;">
+              <button type="button" class="btn btn-ghost" id="qb-bulk-preview-btn">🔍 Check &amp; Preview Count</button>
+              <button type="button" class="btn btn-danger" id="qb-bulk-clear-btn">Clear</button>
+            </div>
+
+            <div id="qb-bulk-preview-box" class="hidden" style="padding:10px;border-radius:11px;background:var(--bg-elevated);border:1px solid var(--border-strong);margin-bottom:10px;font-size:12px;"></div>
+            <button type="button" class="btn btn-primary btn-full" id="qb-bulk-import-btn">🚀 Import All Questions</button>
+          </div>
+
+          <div id="qb-single-panel" class="hidden">
+            <div class="section-head">
+              <div class="section-title" id="qb-form-title">➕ Single VVI Question Add</div>
+              <button type="button" class="mini-btn danger hidden" id="qb-cancel-edit-btn">✖ Cancel Edit</button>
+            </div>
+            <input type="hidden" id="qb-edit-id">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+              <div class="input-group" style="margin:0;"><label for="qb-subject">Subject</label><select id="qb-subject" class="input-field" data-dynamic-subjects></select></div>
+              <div class="input-group" style="margin:0;"><label for="qb-chapter">Chapter</label><select id="qb-chapter" class="input-field"></select></div>
+            </div>
+            <div class="input-group"><label for="qb-q">Question *</label><textarea id="qb-q" class="input-field" rows="2" placeholder="Sawal likhein..."></textarea></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+              <input type="text" id="qb-opt-0" class="input-field" placeholder="Option A">
+              <input type="text" id="qb-opt-1" class="input-field" placeholder="Option B">
+              <input type="text" id="qb-opt-2" class="input-field" placeholder="Option C">
+              <input type="text" id="qb-opt-3" class="input-field" placeholder="Option D">
+            </div>
+            <div class="input-group">
+              <label for="qb-ans">Sahi Option</label>
+              <select id="qb-ans" class="input-field">
+                <option value="0">Option A</option><option value="1">Option B</option><option value="2">Option C</option><option value="3">Option D</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="qb-save-btn">➕ Add VVI Question</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">📚 Saved Question Bank</div>
+            <span class="badge" id="qb-count-badge">0 Qs</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:8px;">
+            <select id="qb-filter-subject" class="input-field" data-dynamic-subjects-all></select>
+            <select id="qb-filter-chapter" class="input-field"><option value="All">All Chapters</option></select>
+          </div>
+          <div class="input-group"><input type="text" id="qb-search-input" class="input-field" placeholder="🔍 Question ya option search karein..."></div>
+          <div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" class="mini-btn danger hidden" id="qb-delete-chapter-btn">🗑️ Delete This Chapter</button>
+            <button type="button" class="mini-btn danger hidden" id="qb-delete-subject-btn">🗑️ Delete Subject</button>
+          </div>
+          <div id="qb-list-wrap"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3 (NEW): AUTO DAILY VVI 30 / 50 CHALLENGE CONTROLLER
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-daily">
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">🎯 Auto Daily VVI 30 / 50 Challenge</div>
+            <span class="badge" id="admin-daily-pool-badge">0 Qs Eligible</span>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-sub);margin-bottom:12px;">
+            <strong>Zero Daily Work:</strong> Har roz subah 12 baje IST par system automatically Q-Bank se naye 30 ya 50 VVI questions pick karta hai — sabhi students ko same paper milta hai!
+          </p>
+
+          <div class="toggle-row" style="margin-bottom:12px;">
+            <div>
+              <div class="toggle-row-title">🟢 Daily VVI Challenge ON / OFF</div>
+              <div class="toggle-row-sub">OFF karne par Student App se card turant hide ho jayega.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cfg-daily-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group">
+              <label for="cfg-daily-qcount">Daily Questions Count</label>
+              <select id="cfg-daily-qcount" class="input-field">
+                <option value="10">10 Questions (Quick)</option>
+                <option value="20">20 Questions</option>
+                <option value="30" selected>30 Questions (VVI 30)</option>
+                <option value="50">50 Questions (Board 50)</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="cfg-daily-mins">Test Timer (Minutes)</label>
+              <select id="cfg-daily-mins" class="input-field">
+                <option value="10">10 Minutes</option>
+                <option value="15">15 Minutes</option>
+                <option value="20" selected>20 Minutes</option>
+                <option value="30">30 Minutes</option>
+                <option value="45">45 Minutes</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group">
+              <label for="cfg-daily-subject">Subject Filter</label>
+              <select id="cfg-daily-subject" class="input-field" data-dynamic-subjects-all></select>
+            </div>
+            <div class="input-group">
+              <label for="cfg-daily-bonus-xp">Completion Bonus XP</label>
+              <input type="number" id="cfg-daily-bonus-xp" class="input-field" value="50" min="0" max="500">
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="cfg-daily-title">Card Title (Student Home par dikhega)</label>
+            <input type="text" id="cfg-daily-title" class="input-field" value="🎯 Daily VVI 30 Challenge">
+          </div>
+
+          <div class="input-group">
+            <label for="cfg-daily-subtitle">Card Subtitle</label>
+            <input type="text" id="cfg-daily-subtitle" class="input-field" value="Har roz auto-fresh VVI objective test — apna Bihar rank check karein!">
+          </div>
+
+          <div class="toggle-row" style="margin-bottom:12px;">
+            <div>
+              <div class="toggle-row-title">🔒 Strict 1 Attempt Per Day</div>
+              <div class="toggle-row-sub">ON = Din me 1 baar score + anytime review; OFF = Re-practice allowed.</div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="cfg-daily-one-attempt" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-daily-btn">💾 Save Daily Challenge Settings</button>
+        </div>
+
+        <!-- TODAY'S DAILY TOP 10 MONITOR -->
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">🏆 Aaj ke Daily Challenge Top 10</div>
+            <button type="button" class="mini-btn danger" id="admin-reset-daily-btn">🧹 Reset Today's Scores</button>
+          </div>
+          <div class="lb-list" id="admin-daily-top10">
+            <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:14px;">Aaj abhi tak kisi student ne Daily Challenge submit nahi kiya hai.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: MULTI-PLACEMENT COURSE ADS MANAGER + SPECIAL POPUP OFFER
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-ads">
+        <div class="glass-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-size:14px;font-weight:900;">📣 Course Ads Master Switch</div>
+            <div style="font-size:11.5px;color:var(--text-sub);margin-top:2px;">Sir ke sabhi course ads 1 click me poore app par ON/OFF karein.</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="cfg-ads-enabled" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="glass-card" id="ad-form-card">
+          <div class="section-head">
+            <div class="section-title" id="ad-form-title">📣 Naya Course Ad Banayein</div>
+            <button type="button" class="mini-btn danger hidden" id="ad-cancel-edit-btn">✖ Cancel Edit</button>
+          </div>
+          <input type="hidden" id="ad-edit-id">
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group">
+              <label for="ad-placement">Kahan Dikhana Hai? *</label>
+              <select id="ad-placement" class="input-field">
+                <option value="home">🏠 Home Dashboard</option>
+                <option value="omr">📝 Live OMR Tab</option>
+                <option value="battle_lobby">⚔️ 1v1 Battle Lobby</option>
+                <option value="battle_result">🏆 1v1 Battle Result Screen</option>
+                <option value="rank">👑 Toppers Tab</option>
+                <option value="screen">📺 Smartboard Display Screen</option>
+                <option value="all">🌍 Sabhi Student Tabs Par</option>
+              </select>
+            </div>
+            <div class="input-group">
+              <label for="ad-theme">Card Color Theme</label>
+              <select id="ad-theme" class="input-field">
+                <option value="gold">🟡 Royal Gold (Best Offer)</option>
+                <option value="cyan">🔵 Neon Cyan</option>
+                <option value="emerald">🟢 Emerald Green</option>
+                <option value="rose">🔴 Rose Red (Urgent)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1.4fr 0.6fr;gap:8px;">
+            <div class="input-group"><label for="ad-badge">Badge Tag</label><input type="text" id="ad-badge" class="input-field" value="🔥 NEW BATCH 2027"></div>
+            <div class="input-group"><label for="ad-priority">Order #</label><input type="number" id="ad-priority" class="input-field" value="1" min="1" max="99"></div>
+          </div>
+
+          <div class="input-group"><label for="ad-title">Course / Batch Title *</label><input type="text" id="ad-title" class="input-field" placeholder="e.g. 🔥 लक्ष्य बैच 2027"></div>
+          <div class="input-group"><label for="ad-subtitle">Short Details / Offer Description</label><textarea id="ad-subtitle" class="input-field" rows="2"></textarea></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="ad-price">Offer Price</label><input type="text" id="ad-price" class="input-field" placeholder="₹999"></div>
+            <div class="input-group"><label for="ad-old-price">Cut Price</label><input type="text" id="ad-old-price" class="input-field" placeholder="₹2499"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;">
+            <div class="input-group"><label for="ad-btn-text">Button Text</label><input type="text" id="ad-btn-text" class="input-field" value="Batch Join Karein →"></div>
+            <div class="input-group"><label for="ad-link">Target Link</label><input type="url" id="ad-link" class="input-field" placeholder="https://wa.me/91..."></div>
+          </div>
+
+          <div class="input-group">
+            <label for="ad-img-url">Poster Image URL (ImgBB best) ya Upload</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="ad-img-url" class="input-field" placeholder="https://...">
+              <button type="button" class="mini-btn danger" id="ad-img-clear">✖</button>
+            </div>
+            <input type="file" id="ad-img-file" accept="image/*" style="font-size:12px;">
+            <img id="ad-img-preview" class="hidden" alt="Ad Preview" style="margin-top:8px;max-height:130px;border-radius:10px;">
+          </div>
+
+          <div class="toggle-row" style="margin-bottom:11px;">
+            <span class="toggle-row-title">🟢 Publish Active Immediately</span>
+            <label class="toggle-switch"><input type="checkbox" id="ad-active" checked><span class="toggle-slider"></span></label>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="ad-save-btn">🚀 Save &amp; Publish Ad</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">📋 Saved Course Ads</div>
+            <span class="badge" id="ad-count-badge">0 Active</span>
+          </div>
+          <div id="ad-list-wrap"></div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">🎁 Gift Icon &amp; Auto Popup Offer</div>
+            <label class="toggle-switch"><input type="checkbox" id="cfg-promo-active"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="input-group"><label for="cfg-promo-title">Offer Title</label><input type="text" id="cfg-promo-title" class="input-field"></div>
+          <div class="input-group"><label for="cfg-promo-subtitle">Offer Description</label><textarea id="cfg-promo-subtitle" class="input-field" rows="2"></textarea></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-promo-price">Offer Price</label><input type="text" id="cfg-promo-price" class="input-field" placeholder="₹1499"></div>
+            <div class="input-group"><label for="cfg-promo-old-price">Old Price</label><input type="text" id="cfg-promo-old-price" class="input-field" placeholder="₹2999"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:8px;">
+            <div class="input-group"><label for="cfg-promo-btn-text">CTA Button</label><input type="text" id="cfg-promo-btn-text" class="input-field" value="Batch Join Karein"></div>
+            <div class="input-group"><label for="cfg-promo-link">Join Link</label><input type="url" id="cfg-promo-link" class="input-field" placeholder="https://..."></div>
+          </div>
+          <div class="input-group">
+            <label for="cfg-promo-img">Popup Poster Image URL ya Upload</label>
+            <input type="text" id="cfg-promo-img" class="input-field" placeholder="https://..." style="margin-bottom:6px;">
+            <input type="file" id="cfg-promo-file" accept="image/*" style="font-size:12px;">
+            <img id="cfg-promo-preview" class="hidden" alt="Promo" style="margin-top:8px;max-height:130px;border-radius:10px;">
+          </div>
+          <button type="button" class="btn btn-gold btn-full" id="cfg-save-promo-btn">💾 Save Popup Offer</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 5 (SUPER CONTROL): FULL STUDENT WEBSITE CUSTOMIZER & ON/OFF
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-customize">
+
+        <!-- 5A. STUDENT FEATURE & SECTION ON/OFF SWITCHES -->
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">🎛️ Student Website Sections (ON / OFF)</div>
+            <button type="button" class="mini-btn" id="cfg-features-all-on-btn" style="color:#6ee7b7;">✅ All ON</button>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;">Student app ka har hissa yahan se 1 click me hide ya show karein (bina code badle):</p>
+
+          <div class="toggle-grid">
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">📝 Live OMR Mode</div><div class="toggle-row-sub">Home Card + Nav Tab</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-live-omr" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">⚔️ 1v1 Battle Arena</div><div class="toggle-row-sub">Home Card + Nav Tab</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-battle-1v1" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">👑 Toppers Tab</div><div class="toggle-row-sub">Bihar Top 40 Rank</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-toppers-tab" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">🖼️ Home Banner Slider</div><div class="toggle-row-sub">Top photo slider</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-banner-slider" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">⏳ Exam Countdown</div><div class="toggle-row-sub">Days/Hrs/Min strip</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-exam-countdown" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">🔥 Daily Streak XP</div><div class="toggle-row-sub">Daily check-in strip</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-daily-streak" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">📊 Performance Card</div><div class="toggle-row-sub">Accuracy &amp; Tier bar</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-perf-card" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">📲 Invite Share Card</div><div class="toggle-row-sub">WhatsApp invite box</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-invite-card" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">✋ Live Doubt Box</div><div class="toggle-row-sub">OMR doubt section</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-doubt-box" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">🟢 Online Pill</div><div class="toggle-row-sub">Header live count</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-online" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">☀️ Dark/Light Toggle</div><div class="toggle-row-sub">Header theme button</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-theme-toggle" checked><span class="toggle-slider"></span></label>
+            </div>
+            <div class="toggle-row">
+              <div><div class="toggle-row-title">🔗 App Footer</div><div class="toggle-row-sub">Bottom credit bar</div></div>
+              <label class="toggle-switch"><input type="checkbox" id="cfg-show-footer" checked><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-features-btn">💾 Save All ON/OFF Switches</button>
+        </div>
+
+        <!-- 5B. BRANDING, LOGO & THEME -->
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">🎨 Branding, Logo &amp; Theme</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-app-name">App / Coaching Name</label><input type="text" id="cfg-app-name" class="input-field"></div>
+            <div class="input-group">
+              <label for="cfg-default-theme">Default Student Theme</label>
+              <select id="cfg-default-theme" class="input-field">
+                <option value="dark">🌙 Dark Neon Mode</option>
+                <option value="light">☀️ Clean Light Mode</option>
+              </select>
+            </div>
+          </div>
+          <div class="input-group"><label for="cfg-tagline">Header Tagline</label><input type="text" id="cfg-tagline" class="input-field"></div>
+
+          <div class="input-group">
+            <label for="cfg-logo-url">Logo Image URL ya Upload</label>
+            <div style="display:flex;gap:6px;margin-bottom:6px;">
+              <input type="text" id="cfg-logo-url" class="input-field" placeholder="https://...">
+              <button type="button" class="mini-btn danger" id="cfg-logo-clear">✖</button>
+            </div>
+            <input type="file" id="cfg-logo-file" accept="image/*" style="font-size:12px;">
+            <img id="cfg-logo-preview" class="hidden" alt="Logo" style="margin-top:8px;width:64px;height:64px;object-fit:cover;border-radius:12px;">
+          </div>
+
+          <div class="input-group">
+            <label for="cfg-accent-color">Theme Accent Color</label>
+            <div class="swatch-row">
+              <input type="color" id="cfg-accent-color" value="#00f0ff" style="width:42px;height:32px;border:none;background:none;cursor:pointer;">
+              <button type="button" class="swatch-btn" data-color="#00f0ff" style="background:#00f0ff;"></button>
+              <button type="button" class="swatch-btn" data-color="#f59e0b" style="background:#f59e0b;"></button>
+              <button type="button" class="swatch-btn" data-color="#10b981" style="background:#10b981;"></button>
+              <button type="button" class="swatch-btn" data-color="#f43f5e" style="background:#f43f5e;"></button>
+              <button type="button" class="swatch-btn" data-color="#a855f7" style="background:#a855f7;"></button>
+              <button type="button" class="swatch-btn" data-color="#3b82f6" style="background:#3b82f6;"></button>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-branding-btn">💾 Save Branding &amp; Theme</button>
+        </div>
+
+        <!-- 5C. CUSTOM TEXTS, EXAM COUNTDOWN & STREAK XP -->
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">✏️ Edit Student Texts, Countdown &amp; Rewards</div></div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-exam-title">Exam Countdown Title</label><input type="text" id="cfg-exam-title" class="input-field" placeholder="⏳ Inter Board Exam 2027"></div>
+            <div class="input-group"><label for="cfg-exam-date">Target Exam Date</label><input type="date" id="cfg-exam-date" class="input-field" value="2027-02-01"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.4fr 0.6fr;gap:8px;">
+            <div class="input-group"><label for="cfg-exam-subtitle">Exam Countdown Subtitle</label><input type="text" id="cfg-exam-subtitle" class="input-field"></div>
+            <div class="input-group"><label for="cfg-streak-xp">Daily Streak XP</label><input type="number" id="cfg-streak-xp" class="input-field" value="20" min="5" max="200"></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-omr-title">Live OMR Card Title</label><input type="text" id="cfg-omr-title" class="input-field"></div>
+            <div class="input-group"><label for="cfg-battle-title">1v1 Battle Card Title</label><input type="text" id="cfg-battle-title" class="input-field"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-omr-desc">Live OMR Description</label><input type="text" id="cfg-omr-desc" class="input-field"></div>
+            <div class="input-group"><label for="cfg-battle-desc">1v1 Battle Description</label><input type="text" id="cfg-battle-desc" class="input-field"></div>
+          </div>
+
+          <div class="input-group">
+            <label for="cfg-invite-text">Custom WhatsApp Invite Message (Optional)</label>
+            <textarea id="cfg-invite-text" class="input-field" rows="2" placeholder="Blank = Default message use hoga..."></textarea>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-texts-btn">💾 Save Custom Texts &amp; Countdown</button>
+        </div>
+
+        <!-- 5D. SOCIAL CHANNELS QUICK BAR & CUSTOM FOOTER -->
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">🔗 Coaching Social Links &amp; Footer</div>
+            <label class="toggle-switch" title="Show YouTube/Telegram/WhatsApp bar on Home"><input type="checkbox" id="cfg-show-social-bar"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="input-group"><label for="cfg-yt-url">▶️ YouTube Channel Link</label><input type="url" id="cfg-yt-url" class="input-field" placeholder="https://youtube.com/@..."></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="cfg-tg-url">✈️ Telegram Group/Channel</label><input type="url" id="cfg-tg-url" class="input-field" placeholder="https://t.me/..."></div>
+            <div class="input-group"><label for="cfg-wa-url">💬 WhatsApp Group/Channel</label><input type="url" id="cfg-wa-url" class="input-field" placeholder="https://chat.whatsapp.com/..."></div>
+          </div>
+
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-glass);">
+            <div style="font-size:12px;font-weight:800;margin-bottom:8px;">🏷️ Custom Bottom Footer</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div class="input-group"><label for="cfg-footer-prefix">Footer Text</label><input type="text" id="cfg-footer-prefix" class="input-field" placeholder="Designed & Developed with 💖 by"></div>
+              <div class="input-group"><label for="cfg-footer-brand">Brand / Name</label><input type="text" id="cfg-footer-brand" class="input-field" placeholder="Sabir Ansari"></div>
+            </div>
+            <div class="input-group"><label for="cfg-footer-url">Footer Brand Link</label><input type="url" id="cfg-footer-url" class="input-field" placeholder="https://instagram.com/..."></div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-social-btn">💾 Save Social Bar &amp; Footer</button>
+        </div>
+
+        <!-- 5E. BOTTOM NOTICE TICKER -->
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">📢 Bottom Scrolling Notice Ticker</div>
+            <label class="toggle-switch"><input type="checkbox" id="cfg-notice-active" checked><span class="toggle-slider"></span></label>
+          </div>
+          <div class="input-group"><textarea id="cfg-notice-text" class="input-field" rows="2" placeholder="Important announcement likhein..."></textarea></div>
+          <button type="button" class="btn btn-primary btn-full" id="cfg-save-notice-btn">📢 Update Live Notice</button>
+        </div>
+
+        <!-- 5F. EMERGENCY MAINTENANCE MODE -->
+        <div class="glass-card" style="border-color:rgba(239,68,68,0.35);">
+          <div class="section-head">
+            <div class="section-title" style="color:#fca5a5;">🚧 Maintenance Mode (Student App Lock)</div>
+            <label class="toggle-switch"><input type="checkbox" id="cfg-maint-mode"><span class="toggle-slider"></span></label>
+          </div>
+          <p style="font-size:11.5px;color:var(--text-sub);margin-bottom:10px;">ON karne par students ko neeche wala update message dikhega (Admin &amp; Teacher panels normal chalenge).</p>
+          <div class="input-group"><label for="cfg-maint-title">Maintenance Title</label><input type="text" id="cfg-maint-title" class="input-field"></div>
+          <div class="input-group"><label for="cfg-maint-msg">Message for Students</label><textarea id="cfg-maint-msg" class="input-field" rows="2"></textarea></div>
+          <button type="button" class="btn btn-danger btn-full" id="cfg-save-maint-btn">🚧 Save Maintenance Mode</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 6: HOME SLIDER BANNERS
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-banners">
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">🖼️ Add Home Slider Banner</div></div>
+          <div class="input-group">
+            <label for="ban-url">Banner Image URL (ImgBB Recommended) ya Upload *</label>
+            <input type="text" id="ban-url" class="input-field" placeholder="https://..." style="margin-bottom:6px;">
+            <input type="file" id="ban-file" accept="image/*" style="font-size:12px;">
+            <img id="ban-preview" class="hidden" alt="Banner" style="margin-top:8px;max-height:130px;border-radius:10px;">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="ban-title">Caption (Optional)</label><input type="text" id="ban-title" class="input-field" placeholder="New Batch Starting Soon"></div>
+            <div class="input-group"><label for="ban-link">Click Link (Optional)</label><input type="url" id="ban-link" class="input-field" placeholder="https://..."></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="ban-add-btn">➕ Add Banner to Slider</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">Active Home Banners</div></div>
+          <div id="ban-list-grid"></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 7: SECURITY, SILENT FIREBASE AUTH & QUICK LINKS
+           ================================================================= -->
+      <section class="admin-tab-section hidden" id="atab-security">
+
+        <!-- SILENT FIREBASE SECURITY MONITOR -->
+        <div class="glass-card" style="border-color:rgba(16,185,129,0.4);">
+          <div class="section-head">
+            <div class="section-title">🛡️ Silent Firebase Security Status</div>
+            <span class="badge" id="sec-auth-status-badge">Checking...</span>
+          </div>
+          <div id="sec-auth-status-msg" style="font-size:12px;color:var(--text-sub);margin-bottom:10px;line-height:1.45;"></div>
+          <div style="padding:10px;border-radius:11px;background:var(--bg-elevated);border:1px solid var(--border-glass);font-size:11.5px;color:var(--text-sub);line-height:1.5;margin-bottom:10px;">
+            <strong style="color:var(--text-main);">Firebase Warning Email Band Karne ke 2 Steps:</strong><br>
+            1. Firebase Console → <strong>Authentication → Sign-in method → Anonymous</strong> ko <strong>Enable</strong> karein.<br>
+            2. Firebase Console → <strong>Realtime Database → Rules</strong> me neeche copy kiye gaye Safe Rules paste karke <strong>Publish</strong> karein.
+          </div>
+          <button type="button" class="btn btn-ghost btn-full" id="sec-copy-rules-btn">📋 Copy Safe Firebase Rules (auth != null)</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">🔐 Change Teacher &amp; Admin PINs</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div class="input-group"><label for="sec-teacher-pin">New Teacher PIN</label><input type="password" inputmode="numeric" id="sec-teacher-pin" class="input-field" placeholder="Blank = Same" maxlength="8"></div>
+            <div class="input-group"><label for="sec-admin-pin">New Admin PIN</label><input type="password" inputmode="numeric" id="sec-admin-pin" class="input-field" placeholder="Blank = Same" maxlength="8"></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-full" id="sec-save-pins-btn">🔐 Update Security PINs</button>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-head"><div class="section-title">🔗 Quick App Links</div></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <a href="index.html" target="_blank" class="btn btn-ghost">🎓 Student App</a>
+            <a href="teacher.html" target="_blank" class="btn btn-ghost">🎙️ Teacher Cockpit</a>
+            <a href="screen.html" target="_blank" class="btn btn-ghost" style="grid-column:span 2;">📺 Smartboard Public Screen</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FIREBASE SDKs (WITH SILENT AUTH) & FLAT SCRIPTS -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="cms-sync.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

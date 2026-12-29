@@ -1,0 +1,39 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "askboard": {
+      "liveScores": {
+        ".indexOn": [
+          "score"
+        ]
+      },
+      "students": {
+        ".indexOn": [
+          "xp",
+          "online"
+        ]
+      },
+      "liveDoubts": {
+        ".indexOn": [
+          "uid",
+          "createdAt"
+        ]
+      },
+      "courseAds": {
+        ".indexOn": [
+          "placement",
+          "priority",
+          "active"
+        ]
+      },
+      "dailyScores": {
+        "$date": {
+          ".indexOn": [
+            "score"
+          ]
+        }
+      }
+    }
+  }
+}

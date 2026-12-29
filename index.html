@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#090d16" id="meta-theme-color">
+  <title>AskBoard Arena — Inter Board 2027</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="main.css">
+
+  <style>
+    body { position: relative; transition: background-color 0.25s ease, color 0.25s ease; }
+    body::before {
+      content: "";
+      position: fixed;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 125vw;
+      max-width: 720px;
+      height: 360px;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.2) 0%, rgba(var(--accent-rgb), 0.05) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .app-header, .container, .bottom-nav, .notice-ticker { position: relative; z-index: 1; }
+    .container { padding-bottom: 112px !important; }
+
+    /* Long Chapter/Subject Overflow Lock */
+    .omr-status-bar { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important; width: 100% !important; min-width: 0 !important; overflow: hidden !important; }
+    .omr-q-badge { display: block !important; flex: 1 1 auto !important; min-width: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }
+    .timer-pill { flex-shrink: 0 !important; white-space: nowrap !important; }
+
+    /* Solid Opaque Notice Ticker + Bottom Nav */
+    .bottom-nav { position: fixed !important; left: 0; right: 0; bottom: 0; height: 60px; z-index: 100 !important; background: #0b101d !important; border-top: 1px solid rgba(var(--accent-rgb), 0.18) !important; box-shadow: 0 -6px 24px rgba(0,0,0,0.45); }
+    .notice-ticker {
+      position: fixed !important; left: 0 !important; right: 0 !important; bottom: 60px !important; height: 32px !important; padding: 0 !important; z-index: 99 !important;
+      display: flex !important; align-items: center !important; background: #0d1322 !important;
+      border-top: 1px solid rgba(var(--accent-rgb), 0.38) !important; border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+      box-shadow: 0 -4px 16px rgba(0,0,0,0.6) !important; overflow: hidden !important;
+    }
+    .notice-ticker.hidden { display: none !important; }
+    .notice-tag {
+      position: relative !important; z-index: 3 !important; flex-shrink: 0 !important; height: 100% !important;
+      display: inline-flex !important; align-items: center !important; padding: 0 11px !important;
+      background: var(--accent) !important; color: #061018 !important; font-size: 10.5px !important; font-weight: 900 !important; letter-spacing: 0.6px;
+    }
+    .notice-viewport { flex: 1; min-width: 0; height: 100%; overflow: hidden; display: flex; align-items: center; background: #0d1322 !important; }
+    .notice-marquee { display: inline-block !important; white-space: nowrap !important; padding-left: 100% !important; font-size: 12px !important; font-weight: 700 !important; color: #f8fafc !important; animation: abNoticeMarquee 18s linear infinite !important; }
+    @keyframes abNoticeMarquee { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+    /* Light Mode Overrides */
+    body.light-mode {
+      --bg-main: #f3f6fb; --bg-card: #ffffff; --bg-elevated: #edf2f9; --bg-input: #f8fafd;
+      --text-main: #0f172a; --text-sub: #475569; --text-dim: #64748b;
+      --border-glass: rgba(15, 23, 42, 0.1); --border-strong: rgba(15, 23, 42, 0.18);
+      background: #f3f6fb !important; color: #0f172a !important;
+    }
+    body.light-mode .app-header, body.light-mode .bottom-nav, body.light-mode .notice-ticker, body.light-mode .notice-viewport {
+      background: #ffffff !important; border-color: rgba(15,23,42,0.12) !important;
+    }
+    body.light-mode .notice-marquee { color: #0f172a !important; }
+    body.light-mode .glass-card, body.light-mode .profile-strip, body.light-mode .mode-card, body.light-mode .exam-countdown-card, body.light-mode .streak-strip, body.light-mode .modal-box, body.light-mode .daily-modal-box {
+      background: #ffffff !important; border-color: rgba(15,23,42,0.11) !important; color: #0f172a !important;
+    }
+    body.light-mode .omr-bubble-btn:not(.selected):not(.correct):not(.wrong), body.light-mode .battle-opt-btn:not(.selected):not(.correct):not(.wrong), body.light-mode .lb-row:not(.me) {
+      background: #f6f9fe !important; color: #0f172a !important;
+    }
+
+    /* Student App Specific Components */
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 4px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-glass); margin-bottom: 14px; }
+    .auth-tab-btn { padding: 9px 8px; border-radius: 9px; border: none; background: transparent; color: var(--text-sub); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+    .auth-tab-btn.active { background: var(--accent); color: #061018; }
+    .auth-error-box { padding: 9px 11px; border-radius: 10px; background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+
+    .exam-countdown-card, .streak-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border-glass); margin-bottom: 10px; }
+    .cd-boxes { display: flex; gap: 5px; flex-shrink: 0; }
+    .cd-unit { min-width: 40px; text-align: center; padding: 5px 4px; border-radius: 9px; background: var(--bg-elevated); border: 1px solid var(--border-glass); }
+    .cd-num { font-size: 14px; font-weight: 900; color: var(--accent); line-height: 1.1; }
+    .cd-lbl { font-size: 9px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+    .streak-btn { padding: 7px 12px; border-radius: 9px; border: 1px solid rgba(var(--accent-rgb),0.35); background: var(--accent); color: #061018; font-size: 11.5px; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .streak-btn:disabled { background: var(--bg-elevated); border-color: var(--border-glass); color: #10b981; cursor: default; }
+
+    .perf-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; text-align: center; }
+    .perf-cell { padding: 9px 5px; border-radius: 11px; background: var(--bg-elevated); border: 1px solid var(--border-glass); }
+    .perf-val { font-size: 15px; font-weight: 900; line-height: 1.2; }
+    .perf-lbl { font-size: 10px; color: var(--text-sub); margin-top: 2px; }
+    .tier-prog-wrap { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border-glass); }
+    .tier-prog-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-sub); margin-bottom: 6px; }
+    .tier-prog-track { width: 100%; height: 6px; border-radius: 99px; background: rgba(148,163,184,0.18); overflow: hidden; }
+    .tier-prog-fill { height: 100%; width: 0%; border-radius: 99px; background: var(--accent); transition: width 0.35s ease; }
+
+    /* YouTube Live Player + Reactions */
+    .yt-live-card { padding: 10px; margin-bottom: 12px; }
+    .yt-live-card.yt-pinned { position: sticky; top: 58px; z-index: 80; border-color: rgba(var(--accent-rgb),0.55); box-shadow: 0 14px 32px rgba(0,0,0,0.65); }
+    .yt-live-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .yt-live-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; }
+    .yt-head-btns { display: flex; gap: 6px; }
+    .yt-mini-btn { display: inline-flex; align-items: center; gap: 4px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--bg-elevated); color: var(--text-main); font-size: 11px; font-weight: 700; cursor: pointer; }
+    .yt-mini-btn.active { background: rgba(var(--accent-rgb),0.16); border-color: var(--accent); color: var(--accent); }
+    .yt-frame-wrap { position: relative; width: 100%; aspect-ratio: 16/9; border-radius: 11px; overflow: hidden; background: #000; }
+    .yt-frame-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .yt-react-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+    .yt-float-emoji { position: absolute; bottom: 8px; font-size: 22px; animation: floatUpFade 1.45s ease-out forwards; }
+    @keyframes floatUpFade { 0% { transform: translateY(0) scale(0.75); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-120px) scale(1.25); opacity: 0; } }
+    .yt-action-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-glass); flex-wrap: wrap; }
+    .yt-action-group { display: flex; align-items: center; gap: 5px; }
+    .yt-like-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg-elevated); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .yt-like-btn.liked { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.45); color: #ef4444; }
+    .yt-react-pill { width: 30px; height: 28px; border-radius: 999px; border: 1px solid var(--border-glass); background: var(--bg-elevated); font-size: 13px; cursor: pointer; }
+
+    .doubt-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .doubt-status-box { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-glass); }
+
+    /* Battle Lobby & Review */
+    .battle-sub-box { padding: 10px 11px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-glass); margin-bottom: 12px; }
+    .battle-sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; flex-wrap: wrap; }
+    .qcount-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .qcount-btn { padding: 7px 6px; border-radius: 9px; background: var(--bg-elevated); border: 1px solid var(--border-glass); color: var(--text-sub); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .qcount-btn.active { background: rgba(var(--accent-rgb),0.16); border-color: var(--accent); color: var(--accent); }
+    .battle-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--border-glass); }
+    .battle-leave-btn { padding: 5px 11px; border-radius: 8px; border: 1px solid rgba(239,68,68,0.4); background: rgba(239,68,68,0.12); color: #f87171; font-size: 11.5px; font-weight: 800; cursor: pointer; }
+    .review-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border-glass); text-align: left; }
+    .review-filter-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 4px; border-radius: 10px; background: var(--bg-input); border: 1px solid var(--border-glass); margin-bottom: 10px; }
+    .review-tab-btn { padding: 7px 8px; border-radius: 8px; border: none; background: transparent; color: var(--text-sub); font-size: 12px; font-weight: 800; cursor: pointer; }
+    .review-tab-btn.active { background: var(--accent); color: #061018; }
+    .review-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
+    .review-item { padding: 10px 11px; border-radius: 11px; background: var(--bg-elevated); border: 1px solid var(--border-glass); border-left: 3px solid var(--border-strong); }
+    .review-item.is-right { border-left-color: var(--green); }
+    .review-item.is-wrong { border-left-color: var(--red); }
+    .review-q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .review-q-text { font-size: 12.5px; font-weight: 700; line-height: 1.45; margin-bottom: 6px; }
+    .review-ans-line { font-size: 11.5px; line-height: 1.4; margin-top: 2px; }
+    .review-ans-line.wrong-line { color: #fca5a5; }
+    .review-ans-line.right-line { color: #6ee7b7; }
+
+    /* Top 3 Podium */
+    .podium-grid { display: grid; grid-template-columns: 1fr 1.1fr 1fr; gap: 7px; align-items: end; margin-bottom: 12px; }
+    .podium-card { text-align: center; padding: 11px 7px; border-radius: 13px; background: var(--bg-elevated); border: 1px solid var(--border-glass); }
+    .podium-card.first { border-color: rgba(245,158,11,0.45); border-top: 2.5px solid var(--gold); padding: 14px 7px; }
+    .podium-medal { font-size: 20px; margin-bottom: 3px; }
+    .podium-name { font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-dist { font-size: 10px; color: var(--text-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .podium-xp { font-size: 12.5px; font-weight: 900; color: var(--gold); margin-top: 3px; }
+    .rank-filter-row { display: flex; gap: 7px; margin-bottom: 10px; }
+    .rank-filter-row .input-field { flex: 1; min-width: 0; padding: 9px 11px; font-size: 13px; }
+    .rank-chip { padding: 0 11px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border-strong); font-size: 11.5px; font-weight: 700; color: var(--text-sub); cursor: pointer; flex-shrink: 0; }
+    .rank-chip.active { background: rgba(var(--accent-rgb),0.16); border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN 1-CLICK MAINTENANCE OVERLAY (STUDENTS ONLY) -->
+  <div id="maintenance-overlay" class="maintenance-overlay hidden">
+    <div class="maintenance-card">
+      <div style="font-size:44px;margin-bottom:8px;">🛠️</div>
+      <h2 id="maint-title-text" style="font-size:20px;font-weight:900;color:#f8fafc;margin-bottom:8px;">App Update Chal Raha Hai</h2>
+      <p id="maint-msg-text" style="font-size:13px;color:#94a3b8;line-height:1.5;margin-bottom:16px;">Naye VVI Questions aur features update ho rahe hain. Kripya kuch der baad wapas aayein!</p>
+      <button type="button" class="btn btn-primary" onclick="window.location.reload()">🔄 Refresh Check Karein</button>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-wrap">
+        <div class="brand-logo" data-cms-logo>AB</div>
+        <div class="brand-meta">
+          <div class="brand-title" data-cms-appname>AskBoard Arena</div>
+          <div class="brand-tagline" data-cms-tagline>Inter Board 2027 • Live OMR &amp; 1v1 Battle</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="live-pill" data-student-online-pill title="Live Online Students">
+          <span class="live-dot"></span>
+          <span data-live-online-count>0</span> Online
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle-btn" title="Dark / Light Mode">☀️</button>
+        <button type="button" class="icon-btn" id="open-promo-btn" title="Batch Offer">🎁</button>
+        <button type="button" class="icon-btn" id="sound-toggle-btn" title="Sound On/Off">🔊</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- STUDENT PROFILE STRIP -->
+    <div class="profile-strip" id="student-profile-strip" style="cursor:pointer;" title="Tap to Edit Profile or Logout">
+      <div class="profile-left">
+        <div class="avatar-circle" id="stu-avatar-char">S</div>
+        <div style="min-width:0;">
+          <div class="profile-name">
+            <span id="stu-display-name">Student</span>
+            <span id="stu-display-user" style="font-size:11px;font-weight:700;color:var(--accent);margin-left:4px;"></span>
+          </div>
+          <div class="profile-sub" id="stu-display-sub">Bihar • Science • Tap to Edit Profile</div>
+        </div>
+      </div>
+      <div class="xp-chip">
+        <div class="xp-val" id="stu-display-xp">0 XP</div>
+        <div class="xp-tier" id="stu-display-tier">🥉 Bronze</div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 1: HOME DASHBOARD
+         =================================================================== -->
+    <section class="tab-view active" id="tab-home">
+
+      <!-- CMS BANNER SLIDER -->
+      <div class="banner-slider-wrap hidden" id="banner-slider-wrap">
+        <div class="banner-track" id="banner-track"></div>
+        <div class="banner-dots" id="banner-dots"></div>
+      </div>
+
+      <!-- AUTO DAILY VVI 30 / 50 CHALLENGE CARD (ADMIN ON/OFF & CUSTOMIZABLE) -->
+      <div class="daily-vvi-card hidden" id="daily-vvi-card">
+        <div class="daily-vvi-top">
+          <span class="badge" style="background:rgba(245,158,11,0.18);border-color:rgba(245,158,11,0.45);color:var(--gold);">🔥 AUTO DAILY TEST</span>
+          <span class="badge" id="daily-date-badge">📅 Today</span>
+        </div>
+        <div class="daily-vvi-title" id="daily-card-title">🎯 Daily VVI 30 Challenge</div>
+        <div class="daily-vvi-sub" id="daily-card-sub">Har roz auto-fresh VVI objective test — apna Bihar rank check karein!</div>
+        <div class="daily-vvi-meta-row" id="daily-card-meta"></div>
+        <button type="button" class="btn btn-primary btn-full" id="daily-start-btn">🚀 Start Today's Challenge</button>
+      </div>
+
+      <!-- PRIMARY MODES (ADMIN ON/OFF & EDITABLE TEXTS) -->
+      <div class="mode-grid" id="home-mode-grid">
+        <div class="mode-card omr-card" data-feature="live-omr" onclick="window.switchStudentTab('omr')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="mode-icon">📝</span>
+            <span class="badge" id="home-omr-live-badge">OMR</span>
+          </div>
+          <div>
+            <h3 data-cms-omr-title>Live OMR Arena</h3>
+            <p data-cms-omr-desc>Live Class dekho aur seedha neeche Board OMR bharo.</p>
+          </div>
+        </div>
+
+        <div class="mode-card battle-card" data-feature="battle-1v1" onclick="window.switchStudentTab('battle')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="mode-icon">⚔️</span>
+            <span class="badge">Chapter-Wise</span>
+          </div>
+          <div>
+            <h3 data-cms-battle-title>1v1 Board Battle</h3>
+            <p data-cms-battle-desc>Subject &amp; Chapter chuno, Dost ya Bot se VVI battle khelo.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADMIN CUSTOMIZABLE COURSE AD SLOT: HOME -->
+      <div class="course-ad-slot" data-ad-slot="home"></div>
+
+      <!-- COACHING SOCIAL CHANNELS QUICK BAR (ADMIN ON/OFF) -->
+      <div id="home-social-bar" class="social-quick-bar hidden"></div>
+
+      <!-- EXAM COUNTDOWN (ADMIN ON/OFF & EDITABLE DATE/TEXT) -->
+      <div class="exam-countdown-card" data-feature="exam-countdown">
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;font-weight:800;" data-cms-exam-title>⏳ Inter Board Exam 2027</div>
+          <div style="font-size:11px;color:var(--text-sub);" data-cms-exam-sub>1 Feb 2027 • Target 450+ Marks</div>
+        </div>
+        <div class="cd-boxes">
+          <div class="cd-unit"><div class="cd-num" id="cd-days">--</div><div class="cd-lbl">Days</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cd-hrs">--</div><div class="cd-lbl">Hrs</div></div>
+          <div class="cd-unit"><div class="cd-num" id="cd-mins">--</div><div class="cd-lbl">Min</div></div>
+        </div>
+      </div>
+
+      <!-- DAILY STREAK (ADMIN ON/OFF & CUSTOM XP) -->
+      <div class="streak-strip" data-feature="daily-streak">
+        <div style="min-width:0;">
+          <div style="font-size:12.5px;font-weight:800;">🔥 Daily Streak: <span id="streak-days-val" style="color:var(--accent);">0</span> Days</div>
+          <div style="font-size:11px;color:var(--text-sub);" id="streak-sub-text">Aaj ka +20 XP bonus claim karein!</div>
+        </div>
+        <button type="button" class="streak-btn" id="daily-checkin-btn">+20 XP Claim</button>
+      </div>
+
+      <!-- PERFORMANCE CARD (ADMIN ON/OFF) -->
+      <div class="glass-card" data-feature="performance-card">
+        <div class="section-head">
+          <div class="section-title">📊 Mera Performance</div>
+          <span class="badge"><span data-total-students-count>0</span> Students</span>
+        </div>
+
+        <div class="perf-grid">
+          <div class="perf-cell"><div class="perf-val" style="color:var(--accent);" id="stat-omr-correct">0</div><div class="perf-lbl">OMR Sahi</div></div>
+          <div class="perf-cell"><div class="perf-val" id="stat-omr-acc">0%</div><div class="perf-lbl">Accuracy</div></div>
+          <div class="perf-cell"><div class="perf-val" style="color:var(--gold);" id="stat-battle-wins">0</div><div class="perf-lbl">1v1 Wins</div></div>
+          <div class="perf-cell" data-feature="toppers-tab" onclick="window.switchStudentTab('rank')" style="cursor:pointer;"><div class="perf-val" style="color:#10b981;" id="stat-global-rank">🏆</div><div class="perf-lbl">Toppers</div></div>
+        </div>
+
+        <div class="tier-prog-wrap">
+          <div class="tier-prog-head">
+            <span id="tier-next-label">Next Rank: 🥈 Silver (150 XP)</span>
+            <span id="tier-prog-pct" style="color:var(--accent);">0%</span>
+          </div>
+          <div class="tier-prog-track"><div class="tier-prog-fill" id="tier-prog-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- INVITE CLASSMATES (ADMIN ON/OFF & CUSTOM SHARE TEXT) -->
+      <div class="glass-card" data-feature="invite-card" style="padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="min-width:0;">
+          <div style="font-size:13px;font-weight:800;">📲 Doston ko Invite Karein</div>
+          <div style="font-size:11px;color:var(--text-sub);margin-top:1px;">Classmates ko link bhejein aur saath me OMR &amp; Battle khelein!</div>
+        </div>
+        <button type="button" class="btn btn-whatsapp" id="home-share-app-btn" style="padding:8px 13px;font-size:12px;flex-shrink:0;">Share</button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: LIVE OMR ARENA
+         =================================================================== -->
+    <section class="tab-view" id="tab-omr">
+
+      <!-- EMBEDDED YOUTUBE LIVE PLAYER -->
+      <div class="glass-card yt-live-card hidden" id="omr-yt-card">
+        <div class="yt-live-head">
+          <div class="yt-live-tag">
+            <span class="live-dot" style="background:#ef4444;box-shadow:0 0 8px #ef4444;"></span>
+            <span>LIVE CLASS</span>
+          </div>
+          <div class="yt-head-btns">
+            <button type="button" class="yt-mini-btn" id="omr-yt-pin-btn">📌 Pin</button>
+            <button type="button" class="yt-mini-btn" id="omr-yt-toggle-btn">Hide</button>
+          </div>
+        </div>
+
+        <div class="yt-frame-wrap" id="omr-yt-frame-wrap">
+          <iframe id="omr-yt-iframe" src="" title="YouTube Live Class" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          <div class="yt-react-layer" id="omr-yt-react-layer"></div>
+        </div>
+
+        <div class="yt-action-bar" id="omr-yt-action-bar">
+          <div class="yt-action-group">
+            <button type="button" class="yt-like-btn" id="omr-yt-like-btn"><span class="yt-like-ic">🤍</span><span id="omr-yt-like-count">0</span></button>
+            <button type="button" class="yt-react-pill" data-live-react="🔥">🔥</button>
+            <button type="button" class="yt-react-pill" data-live-react="👏">👏</button>
+            <button type="button" class="yt-react-pill" data-live-react="❤️">❤️</button>
+          </div>
+          <div class="yt-action-group">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="yt-mini-btn" id="omr-yt-open-link">👍 YT</a>
+            <button type="button" class="yt-mini-btn" id="omr-yt-share-btn" style="border-color:rgba(22,163,74,0.45);color:#16a34a;">📲 Share</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OMR QUESTION CARD -->
+      <div class="glass-card">
+        <div id="omr-waiting-view" class="omr-waiting-box">
+          <div class="pulse-ring">📡</div>
+          <h3 style="font-size:16px;font-weight:800;margin-bottom:5px;">Live OMR Ready Hai!</h3>
+          <p style="font-size:12.5px;color:var(--text-sub);max-width:330px;margin:0 auto;">
+            Jaise hi Sir naya Question push karenge, yahan automatically <strong>A / B / C / D OMR Bubbles</strong> aur timer aa jayega.
+          </p>
+        </div>
+
+        <div id="omr-active-view" class="hidden">
+          <div class="omr-status-bar">
+            <div class="omr-q-badge" id="omr-q-number">Q.1</div>
+            <div class="timer-pill" id="omr-timer-pill">30s</div>
+          </div>
+          <div class="timer-progress-bg"><div class="timer-progress-fill" id="omr-timer-fill"></div></div>
+          <div class="omr-question-text" id="omr-question-text">Question load ho raha hai...</div>
+          <div class="omr-bubble-grid" id="omr-bubbles-grid"></div>
+          <div id="omr-feedback-banner" style="font-size:12.5px;text-align:center;padding:8px 10px;border-radius:10px;background:var(--bg-elevated);">⚡ Jaldi sahi bubble pe tap karein!</div>
+        </div>
+
+        <div id="omr-secret-box" class="secret-code-box hidden">
+          <div id="omr-secret-label" style="font-size:12px;font-weight:700;color:#fde68a;">🔓 Aaj ke Live VVI Notes PDF ka Password:</div>
+          <div id="omr-secret-code" class="secret-code-val">----</div>
+          <button type="button" class="btn btn-ghost" id="omr-copy-secret-btn" style="padding:7px 14px;font-size:12px;margin-top:6px;">📋 Copy Password</button>
+        </div>
+      </div>
+
+      <!-- ADMIN CUSTOMIZABLE COURSE AD SLOT: LIVE OMR -->
+      <div class="course-ad-slot" data-ad-slot="omr"></div>
+
+      <!-- SPAM-FREE LIVE DOUBT BOX (ADMIN ON/OFF) -->
+      <div class="glass-card" id="omr-doubt-card" data-feature="doubt-box">
+        <div class="section-head" style="margin-bottom:8px;">
+          <div class="section-title">✋ Sir se Live Doubt Puchein</div>
+          <span class="badge" id="omr-doubt-status-badge">🟢 Open</span>
+        </div>
+
+        <div id="omr-doubt-closed-msg" class="hidden" style="font-size:12px;color:var(--text-sub);text-align:center;padding:10px 6px;">
+          ⏸️ Sir ne abhi Live Doubt Box pause kiya hua hai.
+        </div>
+
+        <div id="omr-doubt-form-wrap">
+          <textarea id="omr-doubt-input" class="input-field" rows="2" maxlength="200" placeholder="Apna doubt short aur clear likhein (2 min me 1 doubt allowed)..."></textarea>
+          <div class="doubt-foot-row">
+            <span id="omr-doubt-char-count" style="font-size:11px;font-weight:700;color:var(--text-sub);">0/200</span>
+            <button type="button" class="btn btn-primary" id="omr-doubt-send-btn" style="padding:8px 14px;font-size:12px;">📩 Send Doubt to Sir</button>
+          </div>
+        </div>
+        <div id="omr-my-doubt-box" class="doubt-status-box hidden"></div>
+      </div>
+
+      <!-- LIVE TOP 20 LEADERBOARD -->
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">🏆 Live Class Top 20</div>
+          <div style="font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap;">
+            Rank: <span id="omr-my-rank">-</span> • <span id="omr-my-score">0 pts</span>
+          </div>
+        </div>
+        <div class="lb-list" id="omr-leaderboard-list">
+          <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:16px;">Loading live leaderboard...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: 1v1 BOARD BATTLE
+         =================================================================== -->
+    <section class="tab-view" id="tab-battle">
+
+      <div id="battle-lobby-view">
+        <div class="glass-card">
+          <div class="section-head">
+            <div class="section-title">⚔️ 1v1 Board Battle Arena</div>
+            <span class="badge" id="battle-pool-count">0 Qs Ready</span>
+          </div>
+
+          <div class="battle-sub-head">
+            <span style="font-size:11.5px;font-weight:700;color:var(--text-sub);">1. Subject Chunein:</span>
+            <span id="battle-selected-label" style="font-size:11.5px;font-weight:800;color:var(--accent);">Selected: Mix All</span>
+          </div>
+
+          <div class="subject-chips" id="battle-subject-chips">
+            <button type="button" class="subject-chip active" data-subject="All">🔥 Mix All</button>
+          </div>
+
+          <div id="battle-chapter-section" class="battle-sub-box hidden">
+            <div class="battle-sub-head">
+              <span style="font-size:11.5px;font-weight:700;color:var(--text-sub);">2. Chapters Chunein (Multiple select):</span>
+              <span id="battle-chapter-label" style="font-size:11px;font-weight:800;color:var(--accent);">All Chapters</span>
+            </div>
+            <div class="subject-chips" id="battle-chapter-chips" style="margin-bottom:0;"></div>
+          </div>
+
+          <div class="battle-sub-box">
+            <div class="battle-sub-head" style="margin-bottom:6px;">
+              <span style="font-size:11.5px;font-weight:700;color:var(--text-sub);">🔢 Kitne Sawal Khelne Hain?</span>
+            </div>
+            <div class="qcount-grid" id="battle-qcount-chips">
+              <button type="button" class="qcount-btn active" data-qcount="10">10 Qs</button>
+              <button type="button" class="qcount-btn" data-qcount="20">20 Qs</button>
+              <button type="button" class="qcount-btn" data-qcount="30">30 Qs</button>
+              <button type="button" class="qcount-btn" data-qcount="all">🔥 All</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <button type="button" class="btn btn-primary btn-full" id="battle-create-btn">⚔️ Create 1v1 Room (Dost ke Saath)</button>
+            <button type="button" class="btn btn-ghost btn-full" id="battle-bot-btn">🤖 Practice vs AskBoard Bot</button>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="section-title" style="margin-bottom:10px;">🔑 Dost ka Room Join Karein</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="battle-join-input" class="input-field" placeholder="6-Digit Room Code" maxlength="8" style="text-transform:uppercase;letter-spacing:2px;font-weight:800;min-width:0;">
+            <button type="button" class="btn btn-primary" id="battle-join-btn" style="flex-shrink:0;">Join</button>
+          </div>
+        </div>
+
+        <!-- ADMIN CUSTOMIZABLE COURSE AD SLOT: BATTLE LOBBY -->
+        <div class="course-ad-slot" data-ad-slot="battle_lobby"></div>
+      </div>
+
+      <div id="battle-waiting-view" class="glass-card hidden" style="text-align:center;">
+        <div style="font-size:30px;margin-bottom:6px;">⏳</div>
+        <h3 style="font-size:16px;font-weight:800;">Dost ka Wait ho raha hai...</h3>
+        <p style="font-size:12px;color:var(--text-sub);margin-top:4px;">Ye Room Code ya WhatsApp Link dost ko bhejein.</p>
+        <div class="room-code-display" id="battle-room-code-text">------</div>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:14px;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full" id="battle-wa-invite-btn">📲 WhatsApp par Challenge Bhejein</a>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn btn-ghost" id="battle-copy-code-btn">📋 Copy Code</button>
+            <button type="button" class="btn btn-danger" id="battle-cancel-room-btn">✖ Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="battle-play-view" class="glass-card hidden">
+        <div class="battle-top-bar">
+          <span style="font-size:12px;font-weight:800;color:var(--accent);">⚔️ LIVE 1v1 MATCH</span>
+          <button type="button" class="battle-leave-btn" id="battle-leave-btn">🚪 Leave</button>
+        </div>
+
+        <div class="vs-scoreboard">
+          <div class="vs-player"><div class="vs-name" id="battle-p1-name">You</div><div class="vs-score" id="battle-p1-score">0</div></div>
+          <div class="vs-badge">VS</div>
+          <div class="vs-player right"><div class="vs-name" id="battle-p2-name">Opponent</div><div class="vs-score" id="battle-p2-score">0</div></div>
+        </div>
+
+        <div class="omr-status-bar">
+          <div class="omr-q-badge" id="battle-q-counter">Q 1 / 10</div>
+          <div class="timer-pill" id="battle-timer-pill">15s</div>
+        </div>
+
+        <div class="timer-progress-bg"><div class="timer-progress-fill" id="battle-timer-fill"></div></div>
+        <div class="omr-question-text" id="battle-q-text">Question load ho raha hai...</div>
+        <div class="battle-options" id="battle-options-wrap"></div>
+
+        <div id="battle-wait-opponent-msg" class="hidden" style="text-align:center;padding:18px 10px;">
+          <div style="font-size:26px;margin-bottom:5px;">⌛</div>
+          <div style="font-size:13.5px;font-weight:800;">Aapne sabhi sawal complete kar liye!</div>
+          <div style="font-size:11.5px;color:var(--text-sub);margin-top:4px;">Opponent ke finish karne ka wait ho raha hai...</div>
+        </div>
+      </div>
+
+      <div id="battle-result-view" class="glass-card hidden" style="text-align:center;">
+        <div id="battle-result-icon" style="font-size:44px;margin-bottom:5px;">🏆</div>
+        <h2 id="battle-result-title" style="font-size:19px;font-weight:900;margin-bottom:4px;">VICTORY!</h2>
+        <p id="battle-result-sub" style="font-size:12.5px;color:var(--text-sub);margin-bottom:12px;"></p>
+
+        <div class="badge" id="battle-xp-earned" style="font-size:12.5px;padding:5px 13px;margin-bottom:14px;color:var(--gold);border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.12);">+60 XP Earned</div>
+
+        <div class="vs-scoreboard" style="text-align:left;">
+          <div class="vs-player"><div class="vs-name" id="battle-res-p1-name">You</div><div class="vs-score" id="battle-res-p1-score">0 pts</div></div>
+          <div class="vs-badge">VS</div>
+          <div class="vs-player right"><div class="vs-name" id="battle-res-p2-name">Opponent</div><div class="vs-score" id="battle-res-p2-score">0 pts</div></div>
+        </div>
+
+        <!-- ADMIN CUSTOMIZABLE COURSE AD SLOT: BATTLE RESULT -->
+        <div class="course-ad-slot" data-ad-slot="battle_result" style="margin-top:12px;"></div>
+
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:12px;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full" id="battle-share-win-btn">📲 Result WhatsApp par Share Karein</a>
+          <button type="button" class="btn btn-primary btn-full" id="battle-play-again-btn">🔁 Naya Battle Khelein</button>
+        </div>
+
+        <div id="battle-review-wrap" class="review-wrap hidden">
+          <div class="section-head" style="margin-bottom:8px;">
+            <div class="section-title" style="font-size:13.5px;">📋 Review Answers &amp; Mistakes</div>
+            <span id="battle-review-stats" style="font-size:11px;font-weight:700;color:var(--text-sub);"></span>
+          </div>
+          <div class="review-filter-bar">
+            <button type="button" class="review-tab-btn active" id="battle-review-all-btn">All</button>
+            <button type="button" class="review-tab-btn" id="battle-review-wrong-btn">Mistakes</button>
+          </div>
+          <div class="review-list" id="battle-review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: GLOBAL TOP 40 TOPPERS
+         =================================================================== -->
+    <section class="tab-view" id="tab-rank">
+      <div class="glass-card">
+        <div class="section-head">
+          <div class="section-title">👑 Bihar Top 40 Toppers</div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="badge">XP Ranking</span>
+            <button type="button" class="yt-mini-btn" id="rank-refresh-btn" title="Refresh Toppers">🔄</button>
+          </div>
+        </div>
+
+        <div class="podium-grid hidden" id="top3-podium"></div>
+
+        <div class="rank-filter-row">
+          <input type="text" id="rank-search-input" class="input-field" placeholder="🔍 Top 40 me Naam ya District khojein...">
+          <button type="button" class="rank-chip" id="rank-mydist-btn">📍 My District</button>
+        </div>
+
+        <div class="lb-list" id="global-leaderboard-list">
+          <div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:18px;">Toppers tab kholne par latest Top 40 load honge...</div>
+        </div>
+      </div>
+
+      <!-- ADMIN CUSTOMIZABLE COURSE AD SLOT: TOPPERS TAB -->
+      <div class="course-ad-slot" data-ad-slot="rank"></div>
+    </section>
+
+    <!-- ADMIN CUSTOMIZABLE FOOTER -->
+    <footer data-feature="app-footer" style="text-align:center; padding:18px 10px 10px; margin-top:8px; border-top:1px solid var(--border-glass);">
+      <div style="font-size:12px; color:var(--text-sub); font-weight:600; display:inline-flex; align-items:center; justify-content:center; gap:5px; flex-wrap:wrap;">
+        <span data-cms-footer-prefix>Designed &amp; Developed with 💖 by</span>
+        <a data-cms-footer-link href="https://instagram.com/sabiransari.x7_n160" target="_blank" rel="noopener noreferrer" style="display:inline-flex; align-items:center; gap:4px; color:var(--accent); font-weight:800; padding:3px 9px; border-radius:999px; background:rgba(var(--accent-rgb),0.1); border:1px solid rgba(var(--accent-rgb),0.28);">
+          <span data-cms-footer-brand>Sabir Ansari</span>
+        </a>
+      </div>
+    </footer>
+
+  </main>
+
+  <!-- SOLID OPAQUE BOTTOM NOTICE TICKER -->
+  <div class="notice-ticker hidden" id="notice-ticker">
+    <div class="notice-tag">NOTICE</div>
+    <div class="notice-viewport"><div class="notice-marquee" id="notice-marquee-text"></div></div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (DYNAMIC COLUMNS WHEN ADMIN HIDES TABS) -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" data-tab="home"><span class="nav-ic">🏠</span><span>Home</span></button>
+    <button type="button" class="nav-item" data-tab="omr" data-feature="live-omr"><span class="nav-ic">📝</span><span>Live OMR</span></button>
+    <button type="button" class="nav-item" data-tab="battle" data-feature="battle-1v1"><span class="nav-ic">⚔️</span><span>1v1 Battle</span></button>
+    <button type="button" class="nav-item" data-tab="rank" data-feature="toppers-tab"><span class="nav-ic">👑</span><span>Toppers</span></button>
+  </nav>
+
+  <!-- =====================================================================
+       MODAL 0: AUTO DAILY VVI 30 / 50 CHALLENGE (PLAY + RESULT + TOP 20 + REVIEW)
+       ===================================================================== -->
+  <div class="modal-overlay hidden" id="daily-vvi-modal">
+    <div class="daily-modal-box">
+
+      <!-- PLAY VIEW -->
+      <div id="daily-play-view">
+        <div class="modal-close-row" style="margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:900;color:var(--accent);">🎯 DAILY VVI TEST</span>
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span id="daily-answered-count" style="font-size:11px;font-weight:800;color:var(--text-sub);">0/30</span>
+            <span class="timer-pill" id="daily-timer-pill">20:00</span>
+            <button type="button" class="icon-btn" id="daily-close-btn" style="width:28px;height:28px;font-size:12px;">✕</button>
+          </div>
+        </div>
+
+        <!-- OMR Question Navigator Pills -->
+        <div class="daily-nav-grid" id="daily-nav-grid"></div>
+
+        <div class="omr-status-bar" style="margin-bottom:8px;">
+          <div class="omr-q-badge" id="daily-q-counter">Q 1/30</div>
+        </div>
+
+        <div class="omr-question-text" id="daily-q-text">Loading question...</div>
+        <div class="battle-options" id="daily-options-wrap"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button type="button" class="btn btn-ghost" id="daily-prev-btn">← Previous</button>
+          <button type="button" class="btn btn-primary" id="daily-next-btn">Next →</button>
+        </div>
+        <button type="button" class="btn btn-gold btn-full" id="daily-submit-btn">✅ Submit Daily Test</button>
+      </div>
+
+      <!-- RESULT + TODAY'S TOP 20 + REVIEW VIEW -->
+      <div id="daily-result-view" class="hidden" style="text-align:center;">
+        <div class="modal-close-row">
+          <span class="badge" style="color:var(--gold);border-color:rgba(245,158,11,0.45);">🎯 DAILY RESULT</span>
+          <button type="button" class="icon-btn" id="daily-close-res-btn" style="width:28px;height:28px;font-size:12px;">✕</button>
+        </div>
+
+        <h3 id="daily-res-title" style="font-size:19px;font-weight:900;margin-bottom:3px;">🏆 Topper Performance!</h3>
+        <p id="daily-res-sub" style="font-size:11.5px;color:var(--text-sub);margin-bottom:8px;"></p>
+        <div class="badge" id="daily-res-xp" style="color:var(--gold);border-color:rgba(245,158,11,0.45);background:rgba(245,158,11,0.12);padding:5px 12px;">+50 XP</div>
+
+        <div class="daily-score-grid">
+          <div class="daily-score-cell"><div class="perf-val" style="color:#10b981;" id="daily-res-correct">0/30</div><div class="perf-lbl">Sahi</div></div>
+          <div class="daily-score-cell"><div class="perf-val" style="color:var(--accent);" id="daily-res-acc">0%</div><div class="perf-lbl">Accuracy</div></div>
+          <div class="daily-score-cell"><div class="perf-val" style="color:var(--gold);" id="daily-res-score">0</div><div class="perf-lbl">Score</div></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-full" id="daily-share-btn">📲 WhatsApp par Score Share Karein</a>
+          <button type="button" class="btn btn-primary btn-full hidden" id="daily-retry-btn">🔁 Re-Practice Today's Test</button>
+        </div>
+
+        <!-- TODAY'S DAILY TOP 20 LEADERBOARD -->
+        <div style="text-align:left;padding-top:12px;border-top:1px solid var(--border-glass);margin-bottom:14px;">
+          <div class="section-title" style="font-size:13.5px;margin-bottom:8px;">🏆 Aaj ke Daily Top 20</div>
+          <div class="lb-list" id="daily-top20-list" style="max-height:220px;overflow-y:auto;"></div>
+        </div>
+
+        <!-- FULL ANSWER & MISTAKES REVIEW -->
+        <div class="review-wrap" style="margin-top:0;">
+          <div class="section-title" style="font-size:13.5px;margin-bottom:8px;">📋 Review Answers &amp; Mistakes</div>
+          <div class="review-filter-bar">
+            <button type="button" class="review-tab-btn active" id="daily-rev-all-btn">All</button>
+            <button type="button" class="review-tab-btn" id="daily-rev-wrong-btn">Mistakes</button>
+          </div>
+          <div class="review-list" id="daily-review-list"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL 1: AUTH -->
+  <div class="modal-overlay hidden" id="auth-modal">
+    <div class="modal-box">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:28px;margin-bottom:4px;">🎓</div>
+        <h3 style="font-size:18px;font-weight:900;" data-cms-appname>AskBoard Arena</h3>
+        <p style="font-size:12px;color:var(--text-sub);margin-top:2px;">Permanent Username &amp; 4-Digit PIN banayein — kisi bhi phone me apna XP wapas payein!</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" id="auth-tab-register">🆕 New Account</button>
+        <button type="button" class="auth-tab-btn" id="auth-tab-login">🔑 Login</button>
+      </div>
+
+      <div id="auth-error-box" class="auth-error-box hidden"></div>
+
+      <form id="register-form">
+        <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:8px;">
+          <div class="input-group">
+            <label for="reg-username">Permanent Username *</label>
+            <input type="text" id="reg-username" class="input-field" placeholder="e.g. rahul2027" required maxlength="20" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <label for="reg-pin">4-Digit PIN *</label>
+            <input type="password" inputmode="numeric" id="reg-pin" class="input-field numeric-only" placeholder="••••" required maxlength="4" style="text-align:center;letter-spacing:4px;font-weight:900;">
+          </div>
+        </div>
+        <div id="reg-username-preview" style="font-size:11px;color:var(--accent);margin:-6px 0 10px 2px;"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="input-group"><label for="reg-name">Poora Naam *</label><input type="text" id="reg-name" class="input-field" placeholder="Rahul Kumar" required maxlength="40"></div>
+          <div class="input-group"><label for="reg-district">District *</label><input type="text" id="reg-district" class="input-field" placeholder="Patna, Bettiah" required maxlength="35"></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="input-group">
+            <label for="reg-stream">Stream</label>
+            <select id="reg-stream" class="input-field">
+              <option value="Science (PCM)">Science (PCM)</option>
+              <option value="Science (PCB)">Science (PCB)</option>
+              <option value="Arts">Arts</option>
+              <option value="Commerce">Commerce</option>
+            </select>
+          </div>
+          <div class="input-group"><label for="reg-phone">WhatsApp (Optional)</label><input type="tel" id="reg-phone" class="input-field numeric-only" placeholder="10-digit" maxlength="12"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" id="reg-submit-btn" style="margin-top:4px;">🚀 Create Permanent ID</button>
+      </form>
+
+      <form id="login-form" class="hidden">
+        <div class="input-group"><label for="login-username">Apna Username *</label><input type="text" id="login-username" class="input-field" placeholder="e.g. rahul2027" required maxlength="20" autocomplete="username"></div>
+        <div class="input-group"><label for="login-pin">4-Digit PIN *</label><input type="password" inputmode="numeric" id="login-pin" class="input-field numeric-only" placeholder="••••" required maxlength="4" style="text-align:center;letter-spacing:6px;font-size:18px;font-weight:900;"></div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn" style="margin-top:6px;">🔓 Login &amp; Restore My XP</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDIT PROFILE -->
+  <div class="modal-overlay hidden" id="edit-profile-modal">
+    <div class="modal-box">
+      <div class="modal-close-row">
+        <h3 style="font-size:16px;font-weight:900;">👤 Edit Profile &amp; ID</h3>
+        <button type="button" class="icon-btn" id="close-edit-profile-btn" style="width:30px;height:30px;font-size:13px;">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-radius:11px;background:rgba(var(--accent-rgb),0.1);border:1px solid rgba(var(--accent-rgb),0.3);margin-bottom:13px;">
+        <div>
+          <div style="font-size:10px;color:var(--text-sub);font-weight:700;">LOGIN ID (XP SAFE RAHEGA)</div>
+          <div id="edit-username-badge" style="font-size:14.5px;font-weight:900;color:var(--accent);">@student</div>
+        </div>
+        <button type="button" class="btn btn-ghost" id="copy-my-username-btn" style="padding:6px 10px;font-size:11.5px;">📋 Copy</button>
+      </div>
+
+      <form id="edit-profile-form">
+        <div class="input-group"><label for="edit-name">Poora Naam *</label><input type="text" id="edit-name" class="input-field" required maxlength="40"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="input-group"><label for="edit-district">District *</label><input type="text" id="edit-district" class="input-field" required maxlength="35"></div>
+          <div class="input-group">
+            <label for="edit-stream">Stream</label>
+            <select id="edit-stream" class="input-field">
+              <option value="Science (PCM)">Science (PCM)</option>
+              <option value="Science (PCB)">Science (PCB)</option>
+              <option value="Arts">Arts</option>
+              <option value="Commerce">Commerce</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="input-group"><label for="edit-phone">WhatsApp Number</label><input type="tel" id="edit-phone" class="input-field numeric-only" maxlength="12" placeholder="10-digit"></div>
+          <div class="input-group"><label for="edit-new-pin">Naya 4-Digit PIN (Optional)</label><input type="password" inputmode="numeric" id="edit-new-pin" class="input-field numeric-only" maxlength="4" placeholder="Blank = Same"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="edit-save-btn">💾 Save Profile Changes</button>
+      </form>
+      <div style="margin-top:11px;padding-top:11px;border-top:1px solid var(--border-glass);">
+        <button type="button" class="btn btn-danger btn-full" id="logout-btn">🚪 Logout / Switch Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: COURSE PROMO POPUP -->
+  <div class="modal-overlay hidden" id="promo-modal">
+    <div class="modal-box" style="text-align:center;">
+      <div class="modal-close-row">
+        <span class="badge" style="color:var(--gold);border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.12);">🔥 SPECIAL OFFER</span>
+        <button type="button" class="icon-btn" id="close-promo-btn" style="width:30px;height:30px;font-size:13px;">✕</button>
+      </div>
+      <div id="promo-img-wrap" class="hidden" style="margin-bottom:12px;border-radius:12px;overflow:hidden;border:1px solid var(--border-glass);">
+        <img id="promo-img" src="" alt="Batch Offer" style="width:100%;max-height:200px;object-fit:cover;">
+      </div>
+      <h3 id="promo-title" style="font-size:18px;font-weight:900;margin-bottom:5px;">लक्ष्य बैच 2027</h3>
+      <p id="promo-subtitle" style="font-size:12.5px;color:var(--text-sub);margin-bottom:13px;"></p>
+      <div style="display:flex;align-items:baseline;justify-content:center;gap:10px;margin-bottom:15px;">
+        <span id="promo-price" style="font-size:26px;font-weight:900;color:var(--gold);">₹1499</span>
+        <span id="promo-old-price" style="font-size:14px;color:var(--text-dim);text-decoration:line-through;">₹2999</span>
+      </div>
+      <a href="#" target="_blank" rel="noopener noreferrer" id="promo-cta-btn" class="btn btn-primary btn-full">Batch Join Karein</a>
+    </div>
+  </div>
+
+  <!-- FIREBASE SDKs (INCLUDING SILENT AUTH) & FLAT SCRIPTS (ZERO SUBFOLDERS) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="firebase.js"></script>
+  <script src="cms-sync.js"></script>
+  <script src="daily-vvi.js"></script>
+  <script src="omr-live.js"></script>
+  <script src="battle-1v1.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      let topStudentsCache = [];
+      let topStudentsLoadedAt = 0;
+      let isLoadingToppers = false;
+      let filterMyDistrict = false;
+      let myStudentNodeRef = null;
+      let myStudentBoundUid = '';
+      let activeExamDateStr = '2027-02-01';
+      let activeStreakXP = 20;
+
+      const THEME_KEY = 'ab_student_theme_mode';
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const metaTheme = document.getElementById('meta-theme-color');
+
+      window.applyStudentThemeMode = function (mode) {
+        const isLight = mode === 'light';
+        document.body.classList.toggle('light-mode', isLight);
+        if (themeBtn) themeBtn.textContent = isLight ? '🌙' : '☀️';
+        if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f3f6fb' : '#090d16');
+      };
+      window.applyStudentThemeMode(localStorage.getItem(THEME_KEY) || 'dark');
+
+      themeBtn?.addEventListener('click', () => {
+        window.AB?.sfx?.click();
+        const nextMode = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+        localStorage.setItem(THEME_KEY, nextMode);
+        window.applyStudentThemeMode(nextMode);
+      });
+
+      document.querySelectorAll('.numeric-only').forEach((inp) => {
+        inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); });
+      });
+
+      window.switchStudentTab = function (tabName) {
+        window.AB?.sfx?.click();
+        document.querySelectorAll('.tab-view').forEach((el) => el.classList.toggle('active', el.id === 'tab-' + tabName));
+        document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName));
+        if (tabName === 'rank') loadTop40Leaderboard(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => window.switchStudentTab(btn.getAttribute('data-tab')));
+      });
+
+      const soundBtn = document.getElementById('sound-toggle-btn');
+      if (soundBtn && window.AB) {
+        soundBtn.textContent = window.AB.sfx.isEnabled() ? '🔊' : '🔇';
+        soundBtn.addEventListener('click', () => {
+          const on = window.AB.sfx.toggle();
+          soundBtn.textContent = on ? '🔊' : '🔇';
+          window.AB.toast(on ? '🔊 Sound On' : '🔇 Sound Off', 'info', 1400);
+        });
+      }
+
+      document.getElementById('open-promo-btn')?.addEventListener('click', () => window.AB?.CMS?.openPromo());
+
+      document.getElementById('home-share-app-btn')?.addEventListener('click', () => {
+        window.AB.sfx.click();
+        const cfg = window.AB.CMS ? window.AB.CMS.getConfig() : {};
+        const appName = cfg.appName || 'AskBoard Arena';
+        const appUrl = `${window.location.origin}${window.location.pathname}`;
+        const customText = (cfg.inviteShareText || '').trim();
+        const text = customText
+          ? `${customText}\n${appUrl}`
+          : `🔥 *${appName}* — Inter Board 2027 Live OMR Test, Daily VVI Challenge aur 1v1 Battle!\n\nAao saath me taiyari karein 🏆👇\n${appUrl}`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      });
+
+      function updateCountdownClock() {
+        const target = new Date(`${activeExamDateStr}T09:30:00+05:30`).getTime();
+        const diff = Number.isNaN(target) ? 0 : Math.max(0, target - Date.now());
+        document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+        document.getElementById('cd-hrs').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+      }
+
+      window.refreshExamCountdownFromCMS = function (dateStr) {
+        if (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          activeExamDateStr = dateStr;
+          updateCountdownClock();
+        }
+      };
+
+      function getDateKey(offsetDays = 0) {
+        return window.AB && window.AB.getISTDateKey ? window.AB.getISTDateKey(offsetDays) : new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
+      }
+
+      function refreshStreakUI() {
+        const uid = window.AB.getStudentId() || 'guest';
+        const data = JSON.parse(localStorage.getItem(`ab_streak_${uid}`) || '{"count":0,"last":""}');
+        const claimed = data.last === getDateKey(0);
+        document.getElementById('streak-days-val').textContent = data.count || 0;
+        const btn = document.getElementById('daily-checkin-btn');
+        btn.disabled = claimed;
+        btn.textContent = claimed ? '✅ Claimed' : `+${activeStreakXP} XP Claim`;
+        document.getElementById('streak-sub-text').textContent = claimed
+          ? 'Aaj ka bonus mil gaya. Kal fir aana!'
+          : `Aaj ka +${activeStreakXP} XP daily study bonus claim karein!`;
+      }
+
+      window.refreshStreakLabelFromCMS = function (xpVal) {
+        activeStreakXP = Math.max(5, Math.min(500, Number(xpVal) || 20));
+        refreshStreakUI();
+      };
+
+      document.getElementById('daily-checkin-btn')?.addEventListener('click', async () => {
+        const uid = window.AB.getStudentId();
+        if (!uid) { window.AB.toast('Pehle login karein!', 'warn'); return; }
+        const today = getDateKey(0);
+        const key = `ab_streak_${uid}`;
+        const data = JSON.parse(localStorage.getItem(key) || '{"count":0,"last":""}');
+        if (data.last === today) return;
+        const nextCount = data.last === getDateKey(-1) ? (data.count || 0) + 1 : 1;
+        localStorage.setItem(key, JSON.stringify({ count: nextCount, last: today }));
+        refreshStreakUI();
+        window.AB.sfx.win();
+        await window.AB.addStudentXP(activeStreakXP);
+        window.AB.toast(`🔥 Day ${nextCount} Streak! +${activeStreakXP} XP add ho gaya!`, 'success');
+      });
+
+      function updateTierProgress(xp) {
+        const val = Number(xp) || 0;
+        const tiers = [
+          { min: 0, max: 150, next: '🥈 Silver (150 XP)' },
+          { min: 150, max: 500, next: '🥇 Gold (500 XP)' },
+          { min: 500, max: 1200, next: '💎 Platinum (1200 XP)' },
+          { min: 1200, max: 2500, next: '👑 Bihar Topper (2500 XP)' }
+        ];
+        const lbl = document.getElementById('tier-next-label');
+        const pctEl = document.getElementById('tier-prog-pct');
+        const fill = document.getElementById('tier-prog-fill');
+        if (val >= 2500) {
+          lbl.textContent = '👑 Maximum Rank Achieved: Bihar Topper!';
+          pctEl.textContent = '100%';
+          fill.style.width = '100%';
+          return;
+        }
+        const cur = tiers.find((t) => val >= t.min && val < t.max) || tiers[0];
+        const pct = Math.min(100, Math.max(0, Math.round(((val - cur.min) / (cur.max - cur.min)) * 100)));
+        lbl.textContent = `Next: ${cur.next} • ${cur.max - val} XP baaki`;
+        pctEl.textContent = `${pct}%`;
+        fill.style.width = `${pct}%`;
+      }
+
+      function updateProfileStripUI(profile, liveStats) {
+        if (!profile) return;
+        document.getElementById('stu-display-name').textContent = profile.name || 'Student';
+        document.getElementById('stu-display-user').textContent = profile.username ? `@${profile.username}` : '';
+        document.getElementById('stu-display-sub').textContent = `${profile.district || 'Bihar'} • ${profile.stream || 'Science'}`;
+        document.getElementById('stu-avatar-char').textContent = (profile.name?.[0] || 'S').toUpperCase();
+        if (liveStats) {
+          const xp = Number(liveStats.xp) || 0;
+          const tier = window.AB.getTier(xp);
+          document.getElementById('stu-display-xp').textContent = `${xp} XP`;
+          const tierEl = document.getElementById('stu-display-tier');
+          tierEl.textContent = `${tier.icon} ${tier.name}`;
+          tierEl.style.color = tier.color;
+          const omrCorr = Number(liveStats.omrCorrect) || 0;
+          const omrTot = Number(liveStats.omrTotal) || 0;
+          document.getElementById('stat-omr-correct').textContent = omrCorr;
+          document.getElementById('stat-omr-acc').textContent = `${omrTot > 0 ? Math.round((omrCorr / omrTot) * 100) : 0}%`;
+          document.getElementById('stat-battle-wins').textContent = liveStats.battleWins || 0;
+          updateTierProgress(xp);
+        }
+      }
+
+      async function bindMyStudentProfileListener() {
+        if (!window.AB.db || !window.AB.isConfigured) return;
+        const myUid = window.AB.getStudentId();
+        if (!myUid) {
+          if (myStudentNodeRef) { myStudentNodeRef.off(); myStudentNodeRef = null; myStudentBoundUid = ''; }
+          return;
+        }
+        if (myStudentBoundUid === myUid && myStudentNodeRef) return;
+        await window.AB.authReady;
+        if (myStudentNodeRef) myStudentNodeRef.off();
+        myStudentBoundUid = myUid;
+        myStudentNodeRef = window.AB.db.ref(`${window.AB.PATHS.students}/${myUid}`);
+        myStudentNodeRef.on('value', (snap) => {
+          const me = snap.val();
+          if (me) updateProfileStripUI(window.AB.getStudentProfile() || me, me);
+        });
+      }
+
+      // AUTH MODAL
+      const authModal = document.getElementById('auth-modal');
+      const authErrBox = document.getElementById('auth-error-box');
+      const tabRegBtn = document.getElementById('auth-tab-register');
+      const tabLogBtn = document.getElementById('auth-tab-login');
+      const regForm = document.getElementById('register-form');
+      const loginForm = document.getElementById('login-form');
+
+      function showAuthError(msg) {
+        authErrBox.textContent = msg || '';
+        authErrBox.classList.toggle('hidden', !msg);
+      }
+
+      function switchAuthMode(mode) {
+        showAuthError('');
+        const isReg = mode === 'register';
+        tabRegBtn.classList.toggle('active', isReg);
+        tabLogBtn.classList.toggle('active', !isReg);
+        regForm.classList.toggle('hidden', !isReg);
+        loginForm.classList.toggle('hidden', isReg);
+      }
+
+      tabRegBtn?.addEventListener('click', () => { window.AB.sfx.click(); switchAuthMode('register'); });
+      tabLogBtn?.addEventListener('click', () => { window.AB.sfx.click(); switchAuthMode('login'); });
+
+      const regUserInp = document.getElementById('reg-username');
+      const regUserPrev = document.getElementById('reg-username-preview');
+      regUserInp?.addEventListener('input', () => {
+        const clean = window.AB.normalizeUsername(regUserInp.value);
+        regUserPrev.textContent = clean ? `Aapki permanent ID: @${clean}` : '';
+      });
+
+      function onAuthSuccess(profile, stats, msg) {
+        authModal.classList.add('hidden');
+        updateProfileStripUI(profile, stats);
+        refreshStreakUI();
+        bindMyStudentProfileListener();
+        window.AB.OMR?.refreshUserBindings?.();
+        window.AB.DailyVVI?.renderHomeCard?.();
+        window.AB.sfx.correct();
+        window.AB.toast(msg, 'success', 3500);
+        const pendingCode = sessionStorage.getItem('ab_pending_join_code');
+        if (pendingCode && window.AB.Battle) {
+          sessionStorage.removeItem('ab_pending_join_code');
+          window.switchStudentTab('battle');
+          setTimeout(() => window.AB.Battle.joinRoom(pendingCode), 450);
+        }
+      }
+
+      regForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const btn = document.getElementById('reg-submit-btn');
+        btn.disabled = true; btn.textContent = 'Creating ID...';
+        const res = await window.AB.registerStudent({
+          username: document.getElementById('reg-username').value,
+          pin: document.getElementById('reg-pin').value,
+          name: document.getElementById('reg-name').value,
+          district: document.getElementById('reg-district').value,
+          stream: document.getElementById('reg-stream').value,
+          phone: document.getElementById('reg-phone').value
+        });
+        btn.disabled = false; btn.textContent = '🚀 Create Permanent ID';
+        if (!res.ok) { window.AB.sfx.wrong(); showAuthError(res.error); return; }
+        regForm.reset(); regUserPrev.textContent = '';
+        onAuthSuccess(res.profile, res.stats, `🎉 Welcome ${res.profile.name}! ID @${res.profile.username} ban gayi.`);
+      });
+
+      loginForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        showAuthError('');
+        const btn = document.getElementById('login-submit-btn');
+        btn.disabled = true; btn.textContent = 'Checking PIN...';
+        const res = await window.AB.loginStudent(document.getElementById('login-username').value, document.getElementById('login-pin').value);
+        btn.disabled = false; btn.textContent = '🔓 Login & Restore My XP';
+        if (!res.ok) { window.AB.sfx.wrong(); showAuthError(res.error); return; }
+        loginForm.reset();
+        onAuthSuccess(res.profile, res.stats, `✅ Welcome back ${res.profile.name}! ${res.stats.xp || 0} XP restored.`);
+      });
+
+      // EDIT PROFILE MODAL
+      const editModal = document.getElementById('edit-profile-modal');
+      document.getElementById('student-profile-strip')?.addEventListener('click', () => {
+        const p = window.AB.getStudentProfile();
+        if (!p) { authModal.classList.remove('hidden'); return; }
+        window.AB.sfx.click();
+        document.getElementById('edit-username-badge').textContent = `@${p.username}`;
+        document.getElementById('edit-name').value = p.name || '';
+        document.getElementById('edit-district').value = p.district || '';
+        document.getElementById('edit-stream').value = p.stream || 'Science (PCM)';
+        document.getElementById('edit-phone').value = p.phone || '';
+        document.getElementById('edit-new-pin').value = '';
+        editModal.classList.remove('hidden');
+      });
+      document.getElementById('close-edit-profile-btn')?.addEventListener('click', () => editModal.classList.add('hidden'));
+      document.getElementById('copy-my-username-btn')?.addEventListener('click', () => {
+        const p = window.AB.getStudentProfile();
+        if (p?.username) navigator.clipboard?.writeText(p.username).then(() => window.AB.toast(`📋 "${p.username}" copied!`, 'success'));
+      });
+      document.getElementById('edit-profile-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('edit-save-btn');
+        btn.disabled = true; btn.textContent = 'Saving...';
+        const res = await window.AB.updateStudentProfile({
+          name: document.getElementById('edit-name').value,
+          district: document.getElementById('edit-district').value,
+          stream: document.getElementById('edit-stream').value,
+          phone: document.getElementById('edit-phone').value,
+          newPin: document.getElementById('edit-new-pin').value
+        });
+        btn.disabled = false; btn.textContent = '💾 Save Profile Changes';
+        if (!res.ok) { window.AB.toast(res.error, 'error'); return; }
+        updateProfileStripUI(res.profile);
+        editModal.classList.add('hidden');
+        window.AB.sfx.correct();
+        window.AB.toast('✅ Profile update ho gaya!', 'success');
+      });
+      document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        if (!confirm('Logout karke dusre account se login karein?')) return;
+        await window.AB.logoutStudent();
+        bindMyStudentProfileListener();
+        window.AB.OMR?.refreshUserBindings?.();
+        window.AB.DailyVVI?.renderHomeCard?.();
+        editModal.classList.add('hidden');
+        switchAuthMode('login');
+        authModal.classList.remove('hidden');
+      });
+
+      // ON-DEMAND TOP-40 LEADERBOARD
+      async function loadTop40Leaderboard(forceRefresh) {
+        if (!window.AB.db || !window.AB.isConfigured) return;
+        if (!forceRefresh && topStudentsCache.length && (Date.now() - topStudentsLoadedAt) < 30000) {
+          renderGlobalLeaderboard();
+          return;
+        }
+        if (isLoadingToppers) return;
+        isLoadingToppers = true;
+        const lbEl = document.getElementById('global-leaderboard-list');
+        if (lbEl && !topStudentsCache.length) lbEl.innerHTML = `<div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:18px;">🔄 Top 40 load ho rahe hain...</div>`;
+        try {
+          await window.AB.authReady;
+          const snap = await window.AB.db.ref(window.AB.PATHS.students).orderByChild('xp').limitToLast(40).once('value');
+          const raw = snap.val() || {};
+          topStudentsCache = Object.entries(raw).map(([id, val]) => Object.assign({ id }, val)).filter((s) => s && s.name).sort((a, b) => (Number(b.xp) || 0) - (Number(a.xp) || 0));
+          topStudentsLoadedAt = Date.now();
+          renderGlobalLeaderboard();
+          if (forceRefresh) window.AB.toast('👑 Top 40 refreshed!', 'info', 1500);
+        } catch (err) {
+          if (lbEl) lbEl.innerHTML = `<div style="text-align:center;color:#fca5a5;font-size:12.5px;padding:18px;">Load error! 🔄 Refresh dabayein.</div>`;
+        } finally {
+          isLoadingToppers = false;
+        }
+      }
+
+      function renderGlobalLeaderboard() {
+        const myUid = window.AB.getStudentId();
+        const myProfile = window.AB.getStudentProfile();
+        const query = (document.getElementById('rank-search-input')?.value || '').trim().toLowerCase();
+        const myIndex = topStudentsCache.findIndex((s) => s.id === myUid);
+        const rankStatEl = document.getElementById('stat-global-rank');
+        if (rankStatEl && topStudentsCache.length) rankStatEl.textContent = myIndex >= 0 ? `#${myIndex + 1}` : 'Top 40+';
+
+        const podiumEl = document.getElementById('top3-podium');
+        if (podiumEl) {
+          if (topStudentsCache.length >= 3 && !query && !filterMyDistrict) {
+            const [first, second, third] = topStudentsCache;
+            podiumEl.classList.remove('hidden');
+            podiumEl.innerHTML = [
+              { stu: second, medal: '🥈', cls: '' },
+              { stu: first, medal: '🥇', cls: 'first' },
+              { stu: third, medal: '🥉', cls: '' }
+            ].map(({ stu, medal, cls }) => `
+              <div class="podium-card ${cls}">
+                <div class="podium-medal">${medal}</div>
+                <div class="podium-name">${window.AB.escapeHtml(stu.name)}</div>
+                <div class="podium-dist">${window.AB.escapeHtml(stu.district || 'Bihar')}</div>
+                <div class="podium-xp">${stu.xp || 0} XP</div>
+              </div>
+            `).join('');
+          } else podiumEl.classList.add('hidden');
+        }
+
+        let filtered = topStudentsCache;
+        if (filterMyDistrict && myProfile?.district) {
+          const myDist = myProfile.district.toLowerCase();
+          filtered = filtered.filter((s) => String(s.district || '').toLowerCase() === myDist);
+        }
+        if (query) filtered = filtered.filter((s) => `${s.name || ''} ${s.district || ''} ${s.username || ''}`.toLowerCase().includes(query));
+
+        const lbEl = document.getElementById('global-leaderboard-list');
+        if (!filtered.length) {
+          lbEl.innerHTML = `<div style="text-align:center;color:var(--text-sub);font-size:12.5px;padding:18px;">Koi student nahi mila.</div>`;
+          return;
+        }
+        lbEl.innerHTML = filtered.slice(0, 40).map((s, i) => {
+          const rank = i + 1;
+          const rankIcon = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+          const tier = window.AB.getTier(s.xp || 0);
+          const isMe = s.id === myUid;
+          return `
+            <div class="lb-row ${isMe ? 'me' : ''}">
+              <div class="lb-left">
+                <div class="lb-rank">${rankIcon}</div>
+                <div style="min-width:0;">
+                  <div class="lb-name">${window.AB.escapeHtml(s.name)} ${isMe ? '(You)' : ''}</div>
+                  <div class="lb-sub">${window.AB.escapeHtml(s.district || 'Bihar')} • ${tier.icon} ${tier.name}</div>
+                </div>
+              </div>
+              <div class="lb-score" style="color:var(--gold);">${s.xp || 0} XP</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('rank-refresh-btn')?.addEventListener('click', () => { window.AB.sfx.click(); loadTop40Leaderboard(true); });
+      document.getElementById('rank-search-input')?.addEventListener('input', renderGlobalLeaderboard);
+      document.getElementById('rank-mydist-btn')?.addEventListener('click', (e) => {
+        window.AB.sfx.click();
+        filterMyDistrict = !filterMyDistrict;
+        e.currentTarget.classList.toggle('active', filterMyDistrict);
+        renderGlobalLeaderboard();
+      });
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        updateCountdownClock();
+        setInterval(updateCountdownClock, 30000);
+
+        const saved = window.AB.getStudentProfile();
+        if (saved && saved.username) {
+          updateProfileStripUI(saved);
+          refreshStreakUI();
+          bindMyStudentProfileListener();
+          const validUid = await window.AB.syncStudentPresence();
+          if (!validUid) { switchAuthMode('register'); authModal.classList.remove('hidden'); }
+        } else {
+          switchAuthMode('register');
+          authModal.classList.remove('hidden');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
